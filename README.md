@@ -22,8 +22,6 @@ A native Android developer hub and home-screen widget suite built with **Kotlin*
 | :---: | :---: | :---: | :---: | :---: |
 | Live LeetCode & GitHub gauges, 12-month heatmaps & topic cloud | Offline problems with per-problem notes & GitHub sync | Subject flashcards & full `.md` / `.pdf` / `.docx` file manager | Height-locked circle widgets, heatmaps & edge-to-edge positioning | Common GitHub username with separate Problems & Notes repos/tokens |
 
-*(All 5 screenshots are uniform `1080 × 2400` captures.)*
-
 ---
 
 ## 📥 Download & Install
