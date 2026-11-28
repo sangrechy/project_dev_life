@@ -750,7 +750,7 @@ class DevApiService(private val okHttpClient: OkHttpClient = defaultClient()) {
 
     suspend fun checkForAppUpdate(currentVersion: String, token: String = ""): AppUpdateInfo = withContext(Dispatchers.IO) {
         val reqBuilder = Request.Builder()
-            .url("https://api.github.com/repos/sangrechy/project_dev_android_widgets/releases/latest")
+            .url("https://api.github.com/repos/sangrechy/project_dev_life/releases/latest")
             .header("Accept", "application/vnd.github.v3+json")
             .header("User-Agent", "DevWidgets-Android")
         val cleanToken = normalizeToken(token)
@@ -773,7 +773,7 @@ class DevApiService(private val okHttpClient: OkHttpClient = defaultClient()) {
                 val tagName = json.optString("tag_name", "").trim()
                 val name = json.optString("name", tagName)
                 val notes = json.optString("body", "")
-                val htmlUrl = json.optString("html_url", "https://github.com/sangrechy/project_dev_android_widgets/releases")
+                val htmlUrl = json.optString("html_url", "https://github.com/sangrechy/project_dev_life/releases")
                 var apkUrl = ""
                 val assets = json.optJSONArray("assets")
                 if (assets != null) {

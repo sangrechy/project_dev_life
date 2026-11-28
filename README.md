@@ -1,45 +1,57 @@
-# Dev Life: LeetCode & GitHub Android Home Screen Dashboard
+# Dev Life — LeetCode, GitHub & Notes Android Hub
 
-[![Download APK](https://img.shields.io/badge/Download%20APK-v1.4.0-success?style=for-the-badge&logo=android)](https://github.com/sangrechy/project_dev_android_widgets/releases/download/v1.4.0/dev-life-v1.4.0.apk)
-[![Latest Release](https://img.shields.io/github/v/release/sangrechy/project_dev_android_widgets?style=for-the-badge&logo=github)](https://github.com/sangrechy/project_dev_android_widgets/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/sangrechy/project_dev_life?style=for-the-badge&logo=github)](https://github.com/sangrechy/project_dev_life/releases/latest)
+[![Platform](https://img.shields.io/badge/Android-API%2026%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sangrechy/project_dev_life)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://github.com/sangrechy/project_dev_life)
 
-A native Android home screen widget built with **Kotlin**, **Jetpack Compose**, **RemoteViews**, and **WorkManager** that brings your live developer telemetry directly to your home screen with a sleek glassmorphic aesthetic.
+A native Android developer hub and home-screen widget suite built with **Kotlin**, **Jetpack Compose**, **RemoteViews**, and **WorkManager** — combining live **LeetCode & GitHub telemetry**, an **Offline Problem Bank**, a **GitHub-backed Notes Vault (`res/`)**, and **customizable glassmorphic home-screen widgets**.
+
+---
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/01_home.png" alt="Home Dashboard" width="19%" />
+  <img src="docs/screenshots/02_problems.png" alt="Offline Problem Bank" width="19%" />
+  <img src="docs/screenshots/03_notes.png" alt="Notes Vault" width="19%" />
+  <img src="docs/screenshots/04_widgets.png" alt="Widget Gallery" width="19%" />
+  <img src="docs/screenshots/05_settings.png" alt="Settings & Repositories" width="19%" />
+</p>
+
+| Home Dashboard | Offline Problem Bank | Notes Vault (`res/`) | Widget Gallery (`x*2` / `x*3`) | Separate Repo Settings |
+| :---: | :---: | :---: | :---: | :---: |
+| Live LeetCode & GitHub gauges, 12-month heatmaps & topic cloud | Offline problems with per-problem notes & GitHub sync | Subject flashcards & full `.md` / `.pdf` / `.docx` file manager | Height-locked circle widgets, heatmaps & edge-to-edge positioning | Common GitHub username with separate Problems & Notes repos/tokens |
+
+*(All 5 screenshots are uniform `1080 × 2400` captures.)*
 
 ---
 
 ## 📥 Download & Install
 
-You can download the pre-compiled APK directly:
-- **Direct APK Download**: [**`dev-life-v1.4.0.apk`** (v1.4.0)](https://github.com/sangrechy/project_dev_android_widgets/releases/download/v1.4.0/dev-life-v1.4.0.apk)
-- **GitHub Releases Page**: [Releases · sangrechy/project_dev_android_widgets](https://github.com/sangrechy/project_dev_android_widgets/releases/tag/v1.4.0)
+- **GitHub Releases**: [Releases · sangrechy/project_dev_life](https://github.com/sangrechy/project_dev_life/releases)
+- **Latest Pre-built APK in Repo**: [`release/dev-life-v2.1.3.apk`](release/dev-life-v2.1.3.apk)
 
 ---
 
 ## ✨ Features
 
-- **Dev Life Identity & Chibi Jane Branding**:
-  - Custom chibi mascot emblem in the header and app launcher.
-  - Interactive status badges displaying live verification state (`Linked (X solved)`, `Linked (X contribs)`).
+- **Home Insights (LeetCode & GitHub)**:
+  - **LeetCode 3/4 Circular Gauge**: Total solved count with Easy / Medium / Hard proportional arcs, 12-month swipeable submission heatmap, and Skills & Topics cloud.
+  - **GitHub Activity Radar & Heatmap**: 4-quadrant spider chart (Commits, PRs, Issues, Reviews) and emerald 52-week contribution heatmap.
 
-- **LeetCode Glass Card**:
-  - **3/4 Circular Gauge**: Displays total solved count with Easy, Medium, and Hard proportional color arcs and clean legend tags.
-  - **Authentic Brand Emblem**: Official 3-part LeetCode emblem (white curve, silver divider, `#FFA116` chevron).
-  - **Dynamic Complete-Month 1-Year Heatmap**: 52 weeks / 365 days arranged in complete month blocks with authentic month separation gaps, weekday indicators (Mon, Wed, Fri), and responsive 1-, 2-, or 3-tier layouts (e.g. 4-4-4 months).
+- **Offline Problem Bank**:
+  - Browse, search, filter, and cache LeetCode problems offline with per-problem notes and GitHub repository backup/sync.
 
-- **GitHub Glass Card**:
-  - **Authentic Activity Overview (Spider/Radar Chart)**: 4-quadrant coordinate axes (`+`), concentric guidance rings, emerald radar polygon, and center telemetry hub (`CONTRIBS`).
-  - **Clean Cardinal Breakdown**: Non-colliding labels for Commits (Emerald), Pull Requests (Purple), Issues (Blue), and Code Reviews (Amber).
-  - **Official Octocat Logo**: Crisp vector GitHub branding.
-  - **Dynamic Complete-Month 1-Year Heatmap**: 52 weeks of contributions rendered in glowing emerald cells with distinct month boundaries and no split months across tiers.
+- **Notes Vault (`res/` Hierarchical File Manager)**:
+  - Syncs directly with a dedicated Notes GitHub repository (rooted at `res/`).
+  - Top-level subject folders display as **Subject Flashcards**; tap to navigate full folder hierarchies with breadcrumbs and search.
+  - **Read + Edit**: Built-in dark Markdown reader & editor with GitHub push, native in-app PDF renderer, DOCX text preview, image viewer, file upload, and external open via `FileProvider`.
 
-- **Responsive Multi-Size Layout**:
-  - Uses modern Android `RemoteViews(mapOf(SizeF ...))` to automatically transition between an expanded dashboard and a compact layout as the widget is resized on your launcher.
+- **Customizable Home-Screen Widgets & Wallpaper Studio**:
+  - Height-locked **`x*2`** and **`x*3`** LeetCode & GitHub Circle widgets (horizontal-only resize so expanding width never shifts height), edge-to-edge D-pad/drag positioning, individual/combined heatmaps, and custom/preset glassmorphic wallpapers.
 
-- **Reliable Background Synchronization & Hardened Architecture**:
-  - Android `WorkManager` with exponential backoff and retry bounds to conserve battery.
-  - OkHttp connection lifecycle management preventing socket and response leaks.
-  - One-tap manual sync via the widget header or app with spinning activity indicator.
-  - Comprehensive blackbox unit and instrumented tests verifying bounds, empty profile persistence, and math partitioning.
+- **Clean Account & Token Separation**:
+  - One shared **GitHub username** in Settings with separate repository and Personal Access Token (PAT) fields for **Problems** and **Notes**.
 
 ---
 
@@ -51,11 +63,12 @@ You can download the pre-compiled APK directly:
 
 ### Command Line
 ```bash
-# Build Debug APK
-./gradlew assembleDebug
+# Run unit tests
+./gradlew testDebugUnitTest
 
-# Install directly on a connected device or emulator via ADB
+# Build Release APK
+./gradlew assembleRelease
+
+# Install Debug APK on connected device / emulator
 ./gradlew installDebug
 ```
-The output APK will be located at:
-`app/build/outputs/apk/debug/app-debug.apk`

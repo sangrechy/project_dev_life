@@ -576,7 +576,7 @@ class WidgetPreferences(context: Context) {
             if (count > 0) sampleGhCal[dateStr] = count
         }
 
-        val eventRepos = listOf("project_dev_android_widgets", "awesome-android", "compose-multiplatform", "developer-tools", "portfolio", "algorithms-repo")
+        val eventRepos = listOf("project_dev_life", "awesome-android", "compose-multiplatform", "developer-tools", "portfolio", "algorithms-repo")
         val sampleGhEvents = (0 until 100).map { i ->
             val repo = eventRepos[i % eventRepos.size]
             val (type, summary) = when (i % 6) {
