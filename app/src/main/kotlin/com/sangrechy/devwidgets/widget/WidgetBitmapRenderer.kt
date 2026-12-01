@@ -468,9 +468,9 @@ object WidgetBitmapRenderer {
         val issues = stats.issuesCount.coerceAtLeast(0).toFloat()
         val reviews = stats.reviewsCount.coerceAtLeast(0).toFloat()
 
-        val maxRadarRadius = safeSize * 0.36f // large radar polygon
+        val maxRadarRadius = safeSize * 0.31f // balanced radar polygon with label clearance
         val minRadarRadius = safeSize * 0.09f
-        val axisLength = safeSize * 0.38f     // cross length
+        val axisLength = safeSize * 0.33f     // cross length
 
         // Concentric guide rings (50%, 100%)
         val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -604,13 +604,13 @@ object WidgetBitmapRenderer {
         }
 
         // Top: Commits (Vibrant Green)
-        drawBadge(center, 22f, "Commits", stats.commitsCount, COLOR_GH_COMMITS, Paint.Align.CENTER)
+        drawBadge(center, safeSize * 0.095f, "Commits", stats.commitsCount, COLOR_GH_COMMITS, Paint.Align.CENTER)
         // Bottom: Issues (Vibrant Amber)
-        drawBadge(center, safeSize - 20f, "Issues", stats.issuesCount, COLOR_GH_ISSUES, Paint.Align.CENTER)
+        drawBadge(center, safeSize * 0.905f, "Issues", stats.issuesCount, COLOR_GH_ISSUES, Paint.Align.CENTER)
         // Right: PRs (Vibrant Blue)
-        drawBadge(safeSize - 16f, center + 4f, "PRs", stats.pullRequestsCount, COLOR_GH_PRS, Paint.Align.RIGHT)
+        drawBadge(safeSize * 0.935f, center + 4f, "PRs", stats.pullRequestsCount, COLOR_GH_PRS, Paint.Align.RIGHT)
         // Left: Reviews (Vibrant Purple)
-        drawBadge(16f, center + 4f, "Reviews", stats.reviewsCount, COLOR_GH_REVIEWS, Paint.Align.LEFT)
+        drawBadge(safeSize * 0.065f, center + 4f, "Reviews", stats.reviewsCount, COLOR_GH_REVIEWS, Paint.Align.LEFT)
 
         return bitmap
     }

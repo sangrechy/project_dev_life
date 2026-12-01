@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,6 +34,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -158,44 +161,34 @@ fun ProblemsScreenContent(
     onBulkDeleteGeneralNotes: (List<String>) -> Unit = { list -> list.forEach(onDeleteGeneralNote) },
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Platform Switcher (LeetCode vs Codeforces)
-        PlatformToggleCard(
-            selectedPlatform = platform,
-            onPlatformSelected = onPlatformSelected
-        )
-
-        // LeetCode Problem Bank Section (per-problem notes live inside each problem)
-        LeetCodeProblemsSection(
-            searchQuery = searchQuery,
-            difficultyFilter = difficultyFilter,
-            problems = problems,
-            isLoadingProblems = isLoadingProblems,
-            backupRepoInput = backupRepoInput,
-            isSyncingBackupRepo = isSyncingBackupRepo,
-            leetCodeSearchResults = leetCodeSearchResults,
-            isSearchingLeetCode = isSearchingLeetCode,
-            isAddingProblem = isAddingProblem,
-            onSearchQueryChanged = onSearchQueryChanged,
-            onDifficultyFilterSelected = onDifficultyFilterSelected,
-            onBackupRepoChanged = onBackupRepoChanged,
-            onSaveBackupRepo = onSaveBackupRepo,
-            onSyncFromGitHubBackup = onSyncFromGitHubBackup,
-            onSelectProblem = onSelectProblem,
-            onDownloadProblemOffline = onDownloadProblemOffline,
-            onDeleteProblemOffline = onDeleteProblemOffline,
-            onBulkDeleteProblems = onBulkDeleteProblems,
-            onSearchLeetCode = onSearchLeetCode,
-            onClearLeetCodeSearch = onClearLeetCodeSearch,
-            onAddProblemFromLeetCode = onAddProblemFromLeetCode,
-            onAddMultipleProblemsFromLeetCode = onAddMultipleProblemsFromLeetCode
-        )
-    }
+    // LazyColumn-backed Problem Bank (60fps virtualized scrolling; per-problem notes live inside each problem)
+    LeetCodeProblemsSection(
+        platform = platform,
+        onPlatformSelected = onPlatformSelected,
+        searchQuery = searchQuery,
+        difficultyFilter = difficultyFilter,
+        problems = problems,
+        isLoadingProblems = isLoadingProblems,
+        backupRepoInput = backupRepoInput,
+        isSyncingBackupRepo = isSyncingBackupRepo,
+        leetCodeSearchResults = leetCodeSearchResults,
+        isSearchingLeetCode = isSearchingLeetCode,
+        isAddingProblem = isAddingProblem,
+        onSearchQueryChanged = onSearchQueryChanged,
+        onDifficultyFilterSelected = onDifficultyFilterSelected,
+        onBackupRepoChanged = onBackupRepoChanged,
+        onSaveBackupRepo = onSaveBackupRepo,
+        onSyncFromGitHubBackup = onSyncFromGitHubBackup,
+        onSelectProblem = onSelectProblem,
+        onDownloadProblemOffline = onDownloadProblemOffline,
+        onDeleteProblemOffline = onDeleteProblemOffline,
+        onBulkDeleteProblems = onBulkDeleteProblems,
+        onSearchLeetCode = onSearchLeetCode,
+        onClearLeetCodeSearch = onClearLeetCodeSearch,
+        onAddProblemFromLeetCode = onAddProblemFromLeetCode,
+        onAddMultipleProblemsFromLeetCode = onAddMultipleProblemsFromLeetCode,
+        modifier = modifier
+    )
 }
 
 // -----------------------------------------------------------------------------
@@ -362,6 +355,8 @@ private fun SubTabCard(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LeetCodeProblemsSection(
+    platform: ProblemsPlatform,
+    onPlatformSelected: (ProblemsPlatform) -> Unit,
     searchQuery: String,
     difficultyFilter: ProblemDifficultyFilter,
     problems: List<OfflineProblem>,
@@ -385,139 +380,9 @@ private fun LeetCodeProblemsSection(
     onAddProblemFromLeetCode: (String, (Boolean) -> Unit) -> Unit,
     onAddMultipleProblemsFromLeetCode: (List<String>, (Boolean) -> Unit) -> Unit = { list, cb ->
         if (list.isNotEmpty()) onAddProblemFromLeetCode(list.first(), cb) else cb(false)
-    }
+    },
+    modifier: Modifier = Modifier
 ) {
-
-    val (savedSlugs, savedIds) = remember(problems) {
-        val slugs = HashSet<String>(problems.size)
-        val ids = HashSet<String>(problems.size)
-        for (p in problems) {
-            slugs.add(p.titleSlug.lowercase())
-            val dotIdx = p.folderName.indexOf('.')
-            if (dotIdx > 0) {
-                ids.add(p.folderName.substring(0, dotIdx))
-            }
-        }
-        slugs to ids
-    }
-
-    // Top Action Bar with Problem Count and + Add Problem Button
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "${problems.size} Problems Saved",
-            color = ThemeTextSecondary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium
-        )
-
-        OutlinedButton(
-            onClick = onSyncFromGitHubBackup,
-            enabled = !isSyncingBackupRepo,
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = ThemeTextPrimary
-            ),
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, ThemeCardBorder),
-            modifier = Modifier.height(34.dp)
-        ) {
-            if (isSyncingBackupRepo) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
-                    strokeWidth = 2.dp,
-                    color = ThemeAccentBlue
-                )
-            } else {
-                Icon(Icons.Default.Sync, contentDescription = null, tint = ThemeAccentBlue, modifier = Modifier.size(15.dp))
-            }
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(if (isSyncingBackupRepo) "Syncing..." else "Sync Git", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        }
-    }
-
-
-    // Search Bar
-    OutlinedTextField(
-        value = searchQuery,
-        onValueChange = onSearchQueryChanged,
-        placeholder = { Text("Search by problem name, ID, or slug...", fontSize = 13.sp, color = ThemeTextMuted) },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = "Search",
-                tint = ThemeTextSecondary,
-                modifier = Modifier.size(18.dp)
-            )
-        },
-        trailingIcon = {
-            if (searchQuery.isNotBlank()) {
-                IconButton(onClick = { onSearchQueryChanged("") }) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Clear",
-                        tint = ThemeTextSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        },
-        singleLine = true,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = ThemeTextPrimary,
-            unfocusedTextColor = ThemeTextPrimary,
-            focusedContainerColor = ThemeTextFieldBg,
-            unfocusedContainerColor = ThemeTextFieldBg,
-            focusedBorderColor = ThemeAccentBlue,
-            unfocusedBorderColor = ThemeTextFieldBorder
-        ),
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth()
-    )
-
-    // Difficulty Filter Pills
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        ProblemDifficultyFilter.entries.forEach { filter ->
-            val isSelected = filter == difficultyFilter
-            val chipColor = when (filter) {
-                ProblemDifficultyFilter.ALL -> Color(0xFFFFFFFF)
-                ProblemDifficultyFilter.EASY -> ThemeAccentGreen
-                ProblemDifficultyFilter.MEDIUM -> ThemeAccentAmber
-                ProblemDifficultyFilter.HARD -> ThemeAccentRed
-                ProblemDifficultyFilter.DOWNLOADED -> ThemeAccentBlue
-            }
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        if (isSelected) chipColor.copy(alpha = 0.22f) else ThemeInnerBoxBg
-                    )
-                    .border(
-                        1.dp,
-                        if (isSelected) chipColor else chipColor.copy(alpha = 0.35f),
-                        RoundedCornerShape(10.dp)
-                    )
-                    .clickable { onDifficultyFilterSelected(filter) }
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = filter.label,
-                    color = if (isSelected) chipColor else chipColor.copy(alpha = 0.8f),
-                    fontSize = 12.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                )
-            }
-        }
-    }
-
     // Filter problems according to search, catalog matches, and difficulty
     val filteredProblems = remember(problems, leetCodeSearchResults, searchQuery, difficultyFilter) {
         val list = mutableListOf<OfflineProblem>()
@@ -546,7 +411,6 @@ private fun LeetCodeProblemsSection(
             }
         }
 
-        // When searching, also show matching catalog problems that are not yet downloaded
         if (searchQuery.isNotBlank() && difficultyFilter != ProblemDifficultyFilter.DOWNLOADED) {
             leetCodeSearchResults.forEach { res ->
                 val sSlug = res.titleSlug.lowercase()
@@ -581,186 +445,296 @@ private fun LeetCodeProblemsSection(
         list
     }
 
-    var visibleLimit by remember(searchQuery, difficultyFilter) { mutableIntStateOf(30) }
+    val offlineCount = remember(problems) { problems.count { it.isDownloadedOffline } }
     var isProblemMultiSelectMode by remember { mutableStateOf(false) }
     var selectedProblemFolders by remember { mutableStateOf(setOf<String>()) }
     var showProblemBulkDeleteConfirm by remember { mutableStateOf(false) }
 
-    if (isProblemMultiSelectMode) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                IconButton(
-                    onClick = {
-                        isProblemMultiSelectMode = false
-                        selectedProblemFolders = emptySet()
-                    },
-                    modifier = Modifier.size(28.dp)
-                ) {
-                    Icon(Icons.Default.Close, contentDescription = "Cancel", tint = ThemeTextSecondary)
-                }
-                Text(
-                    text = "${selectedProblemFolders.size} Selected",
-                    color = ThemeTextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TextButton(
-                    onClick = {
-                        selectedProblemFolders = if (selectedProblemFolders.size == filteredProblems.size) {
-                            emptySet()
-                        } else {
-                            filteredProblems.map { it.folderName }.toSet()
-                        }
-                    }
-                ) {
-                    Text(
-                        text = if (selectedProblemFolders.size == filteredProblems.size) "Deselect All" else "Select All",
-                        color = ThemeAccentBlue,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                if (selectedProblemFolders.isNotEmpty()) {
-                    Button(
-                        onClick = { showProblemBulkDeleteConfirm = true },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = ThemeAccentRed,
-                            contentColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.height(32.dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Delete (${selectedProblemFolders.size})", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-    } else {
-        // Problem Counter
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "${filteredProblems.size} Problems (${problems.count { it.isDownloadedOffline }} Offline)",
-                color = ThemeTextSecondary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 28.dp)
+    ) {
+        item(key = "platform_toggle") {
+            PlatformToggleCard(
+                selectedPlatform = platform,
+                onPlatformSelected = onPlatformSelected
             )
         }
-    }
 
-    if (isLoadingProblems) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 32.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(color = Color.White)
-        }
-    } else if (filteredProblems.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(ThemeCardBg)
-                .border(1.dp, ThemeCardBorder, RoundedCornerShape(16.dp))
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+        item(key = "problems_header") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = ThemeTextMuted,
-                    modifier = Modifier.size(36.dp)
-                )
                 Text(
-                    text = "No problems match your filter",
-                    color = ThemeTextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = "Sync from your GitHub backup repo or clear search filters.",
+                    text = "${problems.size} Problems Saved",
                     color = ThemeTextSecondary,
-                    fontSize = 12.sp
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
                 )
-            }
-        }
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            filteredProblems.take(visibleLimit).forEach { problem ->
-                key(problem.folderName) {
-                    val isSelected = selectedProblemFolders.contains(problem.folderName)
-                    ProblemItemCard(
-                        problem = problem,
-                        isMultiSelectMode = isProblemMultiSelectMode,
-                        isSelected = isSelected,
-                        onClick = {
-                            if (isProblemMultiSelectMode) {
-                                selectedProblemFolders = if (isSelected) {
-                                    selectedProblemFolders - problem.folderName
-                                } else {
-                                    selectedProblemFolders + problem.folderName
-                                }
-                            } else {
-                                onSelectProblem(problem)
-                            }
-                        },
-                        onLongClick = {
-                            if (!isProblemMultiSelectMode) {
-                                isProblemMultiSelectMode = true
-                                selectedProblemFolders = setOf(problem.folderName)
-                            }
-                        },
-                        onDownloadOffline = { onDownloadProblemOffline(problem.folderName, problem.titleSlug) },
-                        onDeleteOffline = { onDeleteProblemOffline(problem.folderName) }
-                    )
+
+                OutlinedButton(
+                    onClick = onSyncFromGitHubBackup,
+                    enabled = !isSyncingBackupRepo,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = ThemeTextPrimary),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, ThemeCardBorder),
+                    modifier = Modifier.height(34.dp)
+                ) {
+                    if (isSyncingBackupRepo) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp,
+                            color = ThemeAccentBlue
+                        )
+                    } else {
+                        Icon(Icons.Default.Sync, contentDescription = null, tint = ThemeAccentBlue, modifier = Modifier.size(15.dp))
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(if (isSyncingBackupRepo) "Syncing..." else "Sync Git", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
+        }
 
-            if (filteredProblems.size > visibleLimit) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    OutlinedButton(
-                        onClick = { visibleLimit += 30 },
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, ThemeCardBorder),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ThemeAccentBlue)
+        item(key = "problems_search") {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = onSearchQueryChanged,
+                placeholder = { Text("Search by problem name, ID, or slug...", fontSize = 13.sp, color = ThemeTextMuted) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                        tint = ThemeTextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotBlank()) {
+                        IconButton(onClick = { onSearchQueryChanged("") }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Clear",
+                                tint = ThemeTextSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                },
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = ThemeTextPrimary,
+                    unfocusedTextColor = ThemeTextPrimary,
+                    focusedContainerColor = ThemeTextFieldBg,
+                    unfocusedContainerColor = ThemeTextFieldBg,
+                    focusedBorderColor = ThemeAccentBlue,
+                    unfocusedBorderColor = ThemeTextFieldBorder
+                ),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        item(key = "problems_filters") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ProblemDifficultyFilter.entries.forEach { filter ->
+                    val isSelected = filter == difficultyFilter
+                    val chipColor = when (filter) {
+                        ProblemDifficultyFilter.ALL -> Color(0xFFFFFFFF)
+                        ProblemDifficultyFilter.EASY -> ThemeAccentGreen
+                        ProblemDifficultyFilter.MEDIUM -> ThemeAccentAmber
+                        ProblemDifficultyFilter.HARD -> ThemeAccentRed
+                        ProblemDifficultyFilter.DOWNLOADED -> ThemeAccentBlue
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isSelected) chipColor.copy(alpha = 0.22f) else ThemeInnerBoxBg)
+                            .border(
+                                1.dp,
+                                if (isSelected) chipColor else chipColor.copy(alpha = 0.35f),
+                                RoundedCornerShape(10.dp)
+                            )
+                            .clickable { onDifficultyFilterSelected(filter) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            "Show More Problems (${filteredProblems.size - visibleLimit} remaining)",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
+                            text = filter.label,
+                            color = if (isSelected) chipColor else chipColor.copy(alpha = 0.8f),
+                            fontSize = 12.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         )
                     }
                 }
+            }
+        }
+
+        item(key = "problems_counter_or_select") {
+            if (isProblemMultiSelectMode) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                isProblemMultiSelectMode = false
+                                selectedProblemFolders = emptySet()
+                            },
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = "Cancel", tint = ThemeTextSecondary)
+                        }
+                        Text(
+                            text = "${selectedProblemFolders.size} Selected",
+                            color = ThemeTextPrimary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TextButton(
+                            onClick = {
+                                selectedProblemFolders = if (selectedProblemFolders.size == filteredProblems.size) {
+                                    emptySet()
+                                } else {
+                                    filteredProblems.map { it.folderName }.toSet()
+                                }
+                            }
+                        ) {
+                            Text(
+                                text = if (selectedProblemFolders.size == filteredProblems.size) "Deselect All" else "Select All",
+                                color = ThemeAccentBlue,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+
+                        if (selectedProblemFolders.isNotEmpty()) {
+                            Button(
+                                onClick = { showProblemBulkDeleteConfirm = true },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ThemeAccentRed,
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.height(32.dp)
+                            ) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Delete (${selectedProblemFolders.size})", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${filteredProblems.size} Problems ($offlineCount Offline)",
+                        color = ThemeTextSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+
+        if (isLoadingProblems) {
+            item(key = "problems_loading") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Color.White)
+                }
+            }
+        } else if (filteredProblems.isEmpty()) {
+            item(key = "problems_empty") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(ThemeCardBg)
+                        .border(1.dp, ThemeCardBorder, RoundedCornerShape(16.dp))
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = ThemeTextMuted,
+                            modifier = Modifier.size(36.dp)
+                        )
+                        Text(
+                            text = "No problems match your filter",
+                            color = ThemeTextPrimary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "Sync from your GitHub backup repo or clear search filters.",
+                            color = ThemeTextSecondary,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+        } else {
+            items(
+                items = filteredProblems,
+                key = { it.folderName }
+            ) { problem ->
+                val isSelected = selectedProblemFolders.contains(problem.folderName)
+                ProblemItemCard(
+                    problem = problem,
+                    isMultiSelectMode = isProblemMultiSelectMode,
+                    isSelected = isSelected,
+                    onClick = {
+                        if (isProblemMultiSelectMode) {
+                            selectedProblemFolders = if (isSelected) {
+                                selectedProblemFolders - problem.folderName
+                            } else {
+                                selectedProblemFolders + problem.folderName
+                            }
+                        } else {
+                            onSelectProblem(problem)
+                        }
+                    },
+                    onLongClick = {
+                        if (!isProblemMultiSelectMode) {
+                            isProblemMultiSelectMode = true
+                            selectedProblemFolders = setOf(problem.folderName)
+                        }
+                    },
+                    onDownloadOffline = { onDownloadProblemOffline(problem.folderName, problem.titleSlug) },
+                    onDeleteOffline = { onDeleteProblemOffline(problem.folderName) }
+                )
             }
         }
     }

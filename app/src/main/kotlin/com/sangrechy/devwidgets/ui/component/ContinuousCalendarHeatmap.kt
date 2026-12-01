@@ -330,8 +330,16 @@ fun ContinuousCalendarHeatmap(
                                             Text(
                                                 text = label,
                                                 color = Color(0xFFAAAAAA),
-                                                fontSize = 8.5.sp,
-                                                fontWeight = FontWeight.Bold
+                                                fontSize = 7.5.sp,
+                                                lineHeight = 8.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                style = androidx.compose.ui.text.TextStyle(
+                                                    platformStyle = androidx.compose.ui.text.PlatformTextStyle(
+                                                        includeFontPadding = false
+                                                    )
+                                                )
                                             )
                                         }
                                     }

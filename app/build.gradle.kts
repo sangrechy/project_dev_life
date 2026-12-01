@@ -11,8 +11,8 @@ android {
     applicationId = "com.sangrechy.devwidgets"
     minSdk = 26
     targetSdk = 36
-    versionCode = 28
-    versionName = "2.1.3"
+    versionCode = 29
+    versionName = "2.2.0"
   }
 
   buildTypes {
@@ -63,6 +63,14 @@ dependencies {
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material3)
   implementation("androidx.compose.material:material-icons-extended")
+
+  // CommonMark + GitHub-Flavored Markdown engine (tables, task lists, strikethrough, autolinks)
+  val commonmarkVersion = "0.24.0"
+  implementation("org.commonmark:commonmark:$commonmarkVersion")
+  implementation("org.commonmark:commonmark-ext-gfm-tables:$commonmarkVersion")
+  implementation("org.commonmark:commonmark-ext-gfm-strikethrough:$commonmarkVersion")
+  implementation("org.commonmark:commonmark-ext-task-list-items:$commonmarkVersion")
+  implementation("org.commonmark:commonmark-ext-autolink:$commonmarkVersion")
 
   // Networking and Background Sync
   implementation(libs.okhttp)
