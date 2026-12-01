@@ -26,6 +26,8 @@ interface NotesRepository {
     suspend fun createFolder(parentPath: String, folderName: String, owner: String, repo: String, token: String): Result<NoteTreeEntry>
     suspend fun uploadFile(parentPath: String, filename: String, bytes: ByteArray, owner: String, repo: String, token: String): Result<NoteTreeEntry>
     suspend fun deleteEntry(relativePath: String, isFolder: Boolean, owner: String, repo: String, token: String): Result<Boolean>
+    fun resolveAssetBlocking(requestedPath: String, owner: String, repo: String, token: String): File? = null
+    fun fetchAuthenticatedUrlBlocking(url: String, token: String): Pair<String, ByteArray>? = null
 }
 
 class OfflineNotesRepository(
@@ -355,6 +357,108 @@ class OfflineNotesRepository(
             )
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    override fun resolveAssetBlocking(
+        requestedPath: String,
+        owner: String,
+        repo: String,
+        token: String
+    ): File? {
+        return try {
+            val decoded = java.net.URLDecoder.decode(requestedPath, "UTF-8")
+                .replace('\\', '/')
+                .substringBefore('?')
+                .substringBefore('#')
+                .trim('/')
+                .removePrefix("$REMOTE_ROOT/")
+                .trim('/')
+            if (decoded.isBlank() || decoded.contains("..")) return null
+
+            // 1. Direct local cache hit inside res/
+            val directLocal = localFileFor(decoded)
+            if (directLocal.exists() && directLocal.isFile) return directLocal
+
+            // 2. Match in tree index (exact, case-insensitive, or Obsidian filename suffix match)
+            val index = readIndex()
+            val leafName = leafOf(decoded)
+            val matchedKey = index.keys.firstOrNull { it == decoded }
+                ?: index.keys.firstOrNull { it.equals(decoded, ignoreCase = true) }
+                ?: index.keys.firstOrNull { !index[it]!!.isFolder && leafOf(it).equals(leafName, ignoreCase = true) }
+
+            val targetRelPath = matchedKey ?: decoded
+            val targetLocal = localFileFor(targetRelPath)
+            if (targetLocal.exists() && targetLocal.isFile) return targetLocal
+
+            // 3. Fallback scan local res/ directory for Obsidian-style filename match
+            if (leafName.isNotBlank()) {
+                val localScanMatch = localResDir.walkTopDown()
+                    .firstOrNull { it.isFile && it.name.equals(leafName, ignoreCase = true) }
+                if (localScanMatch != null) return localScanMatch
+            }
+
+            // 4. Download on-demand from GitHub repo (supports private repos via Notes PAT)
+            val cleanOwner = owner.trim().removePrefix("@")
+            val cleanRepo = repo.trim().substringAfterLast('/')
+            if (cleanOwner.isBlank() || cleanRepo.isBlank()) return null
+
+            val sha = index[targetRelPath]?.sha ?: ""
+            val bytes = downloadRemoteFileBytes(cleanOwner, cleanRepo, targetRelPath, sha, token)
+                ?: downloadRemoteFileAtExactPath(cleanOwner, cleanRepo, decoded, token)
+                ?: return null
+
+            targetLocal.parentFile?.mkdirs()
+            targetLocal.writeBytes(bytes)
+            targetLocal
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    override fun fetchAuthenticatedUrlBlocking(url: String, token: String): Pair<String, ByteArray>? {
+        return try {
+            // Convert github.com/owner/repo/blob/branch/path to raw.githubusercontent.com
+            val normalizedUrl = if (url.contains("github.com/") && url.contains("/blob/")) {
+                url.replace("https://github.com/", "https://raw.githubusercontent.com/")
+                    .replace("/blob/", "/")
+            } else {
+                url
+            }
+            val reqBuilder = Request.Builder()
+                .url(normalizedUrl)
+                .header("User-Agent", "DevWidgets-Android")
+            if (token.isNotBlank() && (normalizedUrl.contains("github.com") || normalizedUrl.contains("githubusercontent.com"))) {
+                reqBuilder.header("Authorization", "Bearer ${token.trim()}")
+            }
+            okHttpClient.newCall(reqBuilder.get().build()).execute().use { resp ->
+                if (!resp.isSuccessful) return null
+                val bytes = resp.body?.bytes() ?: return null
+                val mime = resp.header("Content-Type")?.substringBefore(';')?.trim() ?: "application/octet-stream"
+                mime to bytes
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun downloadRemoteFileAtExactPath(
+        owner: String,
+        repo: String,
+        exactRepoPath: String,
+        token: String
+    ): ByteArray? {
+        val encoded = encodeGitHubPath(exactRepoPath)
+        val contentsUrl = "https://api.github.com/repos/$owner/$repo/contents/$encoded"
+        val rawReq = Request.Builder()
+            .url(contentsUrl)
+            .header("Accept", "application/vnd.github.raw+json")
+            .header("User-Agent", "DevWidgets-Android")
+            .apply { if (token.isNotBlank()) header("Authorization", "Bearer ${token.trim()}") }
+            .get()
+            .build()
+        return okHttpClient.newCall(rawReq).execute().use { resp ->
+            if (resp.isSuccessful) resp.body?.bytes() else null
         }
     }
 

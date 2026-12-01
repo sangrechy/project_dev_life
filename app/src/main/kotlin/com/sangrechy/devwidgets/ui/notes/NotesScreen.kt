@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
-import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +17,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,22 +26,29 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
@@ -51,8 +59,6 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
@@ -74,8 +80,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -84,18 +90,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import com.sangrechy.devwidgets.data.model.NoteFileType
 import com.sangrechy.devwidgets.data.model.NoteTreeEntry
@@ -110,13 +120,14 @@ import com.sangrechy.devwidgets.ui.theme.ThemeCardBgElevated
 import com.sangrechy.devwidgets.ui.theme.ThemeCardBorder
 import com.sangrechy.devwidgets.ui.theme.ThemeInnerBoxBg
 import com.sangrechy.devwidgets.ui.theme.ThemeInnerBoxBorder
-import com.sangrechy.devwidgets.ui.theme.ThemePillBg
 import com.sangrechy.devwidgets.ui.theme.ThemeTextFieldBg
 import com.sangrechy.devwidgets.ui.theme.ThemeTextMuted
 import com.sangrechy.devwidgets.ui.theme.ThemeTextPrimary
 import com.sangrechy.devwidgets.ui.theme.ThemeTextSecondary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -125,10 +136,13 @@ private val FlashcardAccents = listOf(
     ThemeAccentBlue,
     ThemeAccentGreen,
     ThemeAccentAmber,
-    Color(0xFFC084FC), // Soft Violet
-    Color(0xFF38BDF8), // Sky Cyan
-    Color(0xFFFB7185)  // Rose
+    Color(0xFFC084FC),
+    Color(0xFF38BDF8),
+    Color(0xFFFB7185)
 )
+
+private val ReaderBgDark = Color(0xFF0B0E14)
+private val ReaderBarBg = Color(0xFF121720)
 
 @Composable
 fun NotesScreenContent(
@@ -202,9 +216,9 @@ fun NotesScreenContent(
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 24.dp)
+        contentPadding = PaddingValues(bottom = 28.dp)
     ) {
-        // 1. Header Card (Repo badge + Sync + Config toggle)
+        // 1. Header Card
         item(key = "notes_header") {
             Box(
                 modifier = Modifier
@@ -234,7 +248,7 @@ fun NotesScreenContent(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.MenuBook,
+                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
                                     contentDescription = "Notes",
                                     tint = ThemeAccentBlue,
                                     modifier = Modifier.size(20.dp)
@@ -257,17 +271,20 @@ fun NotesScreenContent(
                             }
                         }
 
+                        Spacer(modifier = Modifier.width(10.dp))
+
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            IconButton(
-                                onClick = { showConfigPanel = !showConfigPanel },
+                            Box(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(ThemeInnerBoxBg)
                                     .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(10.dp))
+                                    .clickable { showConfigPanel = !showConfigPanel },
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Settings,
@@ -277,42 +294,47 @@ fun NotesScreenContent(
                                 )
                             }
 
-                            Button(
-                                onClick = onSyncNotes,
-                                enabled = !isSyncing,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = ThemeAccentBlue.copy(alpha = 0.2f),
-                                    contentColor = ThemeAccentBlue
-                                ),
-                                border = BorderStroke(1.dp, ThemeAccentBlue.copy(alpha = 0.4f)),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.height(36.dp)
+                            Box(
+                                modifier = Modifier
+                                    .height(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(ThemeAccentBlue.copy(alpha = 0.2f))
+                                    .border(1.dp, ThemeAccentBlue.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                                    .clickable(enabled = !isSyncing) { onSyncNotes() }
+                                    .padding(horizontal = 12.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                if (isSyncing) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(14.dp),
-                                        strokeWidth = 2.dp,
-                                        color = ThemeAccentBlue
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Default.Refresh,
-                                        contentDescription = "Sync",
-                                        modifier = Modifier.size(15.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    if (isSyncing) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(14.dp),
+                                            strokeWidth = 2.dp,
+                                            color = ThemeAccentBlue
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.Refresh,
+                                            contentDescription = "Sync",
+                                            tint = ThemeAccentBlue,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = if (isSyncing) "Syncing" else "Sync",
+                                        color = ThemeAccentBlue,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(5.dp))
-                                Text(
-                                    text = if (isSyncing) "Syncing" else "Sync",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
                             }
                         }
                     }
 
-                    // Inline quick-setup panel (collapsible or shown if repo/user missing)
                     if (showConfigPanel || (notesRepoInput.isBlank() && entries.isEmpty())) {
                         HorizontalDivider(color = ThemeCardBorder)
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -392,7 +414,7 @@ fun NotesScreenContent(
             }
         }
 
-        // 2. Search & File Actions Bar
+        // 2. Search & Quick Actions
         item(key = "notes_actions") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
@@ -437,7 +459,7 @@ fun NotesScreenContent(
                         modifier = Modifier.weight(1f)
                     )
                     NotesActionChip(
-                        icon = Icons.Default.NoteAdd,
+                        icon = Icons.AutoMirrored.Filled.NoteAdd,
                         label = "+ Note",
                         accent = ThemeAccentGreen,
                         onClick = { showCreateNoteDialog = true },
@@ -454,7 +476,7 @@ fun NotesScreenContent(
             }
         }
 
-        // 3. Breadcrumbs when inside a subfolder
+        // 3. Breadcrumb Bar
         if (currentPath.isNotBlank()) {
             item(key = "notes_breadcrumbs") {
                 NotesBreadcrumbBar(
@@ -465,7 +487,6 @@ fun NotesScreenContent(
             }
         }
 
-        // Loading indicator when opening a file
         if (isLoadingFile) {
             item(key = "notes_loading_file") {
                 Row(
@@ -489,7 +510,7 @@ fun NotesScreenContent(
             }
         }
 
-        // 4. Content: Empty State OR Subject Flashcards (at res/ root) OR Hierarchical List
+        // 4. Entries: Empty / Subject Flashcards / Hierarchical List
         if (entries.isEmpty()) {
             item(key = "notes_empty") {
                 EmptyNotesCard(
@@ -501,7 +522,6 @@ fun NotesScreenContent(
                 )
             }
         } else if (isRootFlashcardMode) {
-            // Top-level Subjects inside res/ rendered as 2-column Flashcards
             if (folders.isNotEmpty()) {
                 item(key = "subjects_label") {
                     Row(
@@ -552,7 +572,6 @@ fun NotesScreenContent(
                 }
             }
 
-            // Root-level files directly inside res/ (if any)
             if (files.isNotEmpty()) {
                 item(key = "root_files_label") {
                     Text(
@@ -575,7 +594,6 @@ fun NotesScreenContent(
                 }
             }
         } else {
-            // Subfolder or Search Results: Hierarchical list (folders first, then files)
             item(key = "section_count_label") {
                 val label = if (searchQuery.isNotBlank()) {
                     "SEARCH RESULTS (${entries.size})"
@@ -761,6 +779,705 @@ fun NotesScreenContent(
         )
     }
 }
+
+// =========================================================================
+// TRUE FULL-PAGE NOTE FILE VIEWER & EDITOR (EDGE-TO-EDGE)
+// =========================================================================
+
+@Composable
+fun NoteFileViewerOverlay(
+    openedFile: OpenedNoteFile,
+    isSaving: Boolean,
+    onClose: () -> Unit,
+    onSaveText: (String) -> Unit,
+    onResolveLocalAsset: (String) -> File? = { null },
+    onFetchAuthenticatedUrl: (String) -> Pair<String, ByteArray>? = { null },
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val entry = openedFile.entry
+    val isEditable = entry.fileType.isTextEditable
+
+    var isEditMode by remember(entry.relativePath) {
+        mutableStateOf(isEditable && openedFile.textContent.isBlank())
+    }
+    var draftContent by remember(entry.relativePath, openedFile.textContent) {
+        mutableStateOf(openedFile.textContent)
+    }
+    val hasUnsavedChanges = isEditable && draftContent != openedFile.textContent
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ReaderBgDark)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
+    ) {
+        // Full-Width Clean Reader Header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ReaderBarBg)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = ThemeTextPrimary
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = entry.name,
+                        color = ThemeTextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (hasUnsavedChanges) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(ThemeAccentAmber)
+                        )
+                    }
+                }
+                Text(
+                    text = "res/${entry.relativePath}",
+                    color = ThemeTextSecondary,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (isEditable) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ThemeInnerBoxBg)
+                        .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(10.dp))
+                        .clickable { isEditMode = !isEditMode }
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isEditMode) Icons.Default.Visibility else Icons.Default.Edit,
+                        contentDescription = if (isEditMode) "Read" else "Edit",
+                        tint = ThemeAccentBlue,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Text(
+                        text = if (isEditMode) "Read" else "Edit",
+                        color = ThemeTextPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Button(
+                    onClick = { onSaveText(draftContent) },
+                    enabled = !isSaving && (hasUnsavedChanges || isEditMode),
+                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 4.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (hasUnsavedChanges) ThemeAccentGreen else ThemeCardBgElevated,
+                        contentColor = if (hasUnsavedChanges) Color.Black else ThemeTextSecondary
+                    ),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.height(35.dp)
+                ) {
+                    if (isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.Black
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Save,
+                            contentDescription = "Save",
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Save", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Button(
+                    onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
+                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 4.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ThemeAccentBlue,
+                        contentColor = Color.Black
+                    ),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.height(35.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = "Open Externally",
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Open", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        HorizontalDivider(color = ThemeCardBorder)
+
+        // Markdown Quick-Formatting Toolbar (only in Edit mode for .md)
+        if (entry.fileType == NoteFileType.MARKDOWN && isEditMode) {
+            MarkdownFormatToolbar(
+                onInsert = { snippet ->
+                    draftContent = if (draftContent.isEmpty() || draftContent.endsWith("\n")) {
+                        draftContent + snippet
+                    } else {
+                        "$draftContent\n$snippet"
+                    }
+                }
+            )
+            HorizontalDivider(color = ThemeCardBorder)
+        }
+
+        // Full-Page Body
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            when (entry.fileType) {
+                NoteFileType.MARKDOWN -> {
+                    if (isEditMode) {
+                        FullPageCodeEditor(
+                            text = draftContent,
+                            onTextChange = { draftContent = it },
+                            placeholder = "Write GitHub-flavored Markdown (supports tables, checklists, code blocks, and images)...",
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        FullPageMarkdownWebView(
+                            markdown = draftContent,
+                            relativeNotePath = entry.relativePath,
+                            onResolveLocalAsset = onResolveLocalAsset,
+                            onFetchAuthenticatedUrl = onFetchAuthenticatedUrl,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+
+                NoteFileType.TEXT -> {
+                    if (isEditMode) {
+                        FullPageCodeEditor(
+                            text = draftContent,
+                            onTextChange = { draftContent = it },
+                            placeholder = "Write code or text...",
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        FullPageSourceCodeReader(
+                            content = draftContent,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+
+                NoteFileType.PDF -> {
+                    LazyPdfDocumentViewer(
+                        localFilePath = openedFile.localFilePath,
+                        onOpenExternal = { openFileExternally(context, openedFile.localFilePath, entry.name) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                NoteFileType.DOCX -> {
+                    FullPageDocxReader(
+                        extractedText = openedFile.extractedDocText,
+                        onOpenExternal = { openFileExternally(context, openedFile.localFilePath, entry.name) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                NoteFileType.IMAGE -> {
+                    ZoomableFullPageImageViewer(
+                        localFilePath = openedFile.localFilePath,
+                        contentDescription = entry.name,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                else -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.InsertDriveFile,
+                                contentDescription = null,
+                                tint = ThemeAccentBlue,
+                                modifier = Modifier.size(52.dp)
+                            )
+                            Text(
+                                text = entry.name,
+                                color = ThemeTextPrimary,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Cached offline (${formatFileSize(entry.sizeBytes)}). Open with an installed document viewer.",
+                                color = ThemeTextSecondary,
+                                fontSize = 13.sp
+                            )
+                            Button(
+                                onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
+                                colors = ButtonDefaults.buttonColors(containerColor = ThemeAccentBlue, contentColor = Color.Black),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Open Externally", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarkdownFormatToolbar(onInsert: (String) -> Unit) {
+    val snippets = remember {
+        listOf(
+            "H1" to "# ",
+            "H2" to "## ",
+            "Bold" to "**bold**",
+            "Code" to "```\n\n```",
+            "Bullet" to "- ",
+            "Task" to "- [ ] Task item",
+            "Image" to "![alt](./image.png)",
+            "Table" to "| Col 1 | Col 2 |\n| --- | --- |\n| A | B |"
+        )
+    }
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ReaderBarBg)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        items(snippets, key = { it.first }) { (label, snippet) ->
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(ThemeInnerBoxBg)
+                    .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(8.dp))
+                    .clickable { onInsert(snippet) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+            ) {
+                Text(
+                    text = label,
+                    color = ThemeTextPrimary,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullPageCodeEditor(
+    text: String,
+    onTextChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+    Box(
+        modifier = modifier
+            .background(ReaderBgDark)
+            .verticalScroll(scrollState)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        if (text.isEmpty()) {
+            Text(
+                text = placeholder,
+                color = ThemeTextMuted,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 13.5.sp,
+                lineHeight = 21.sp
+            )
+        }
+        BasicTextField(
+            value = text,
+            onValueChange = onTextChange,
+            textStyle = TextStyle(
+                color = ThemeTextPrimary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 13.5.sp,
+                lineHeight = 21.sp
+            ),
+            cursorBrush = SolidColor(ThemeAccentBlue),
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@Composable
+private fun FullPageSourceCodeReader(
+    content: String,
+    modifier: Modifier = Modifier
+) {
+    val lines = remember(content) { content.replace("\r\n", "\n").split("\n") }
+    val hScroll = rememberScrollState()
+    LazyColumn(
+        modifier = modifier
+            .background(ReaderBgDark)
+            .padding(vertical = 10.dp),
+        contentPadding = PaddingValues(bottom = 32.dp)
+    ) {
+        items(lines.size, key = { it }) { idx ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 1.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    text = "${idx + 1}".padStart(4, ' '),
+                    color = ThemeTextMuted,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    lineHeight = 19.sp,
+                    modifier = Modifier.padding(end = 12.dp)
+                )
+                Text(
+                    text = lines[idx],
+                    color = ThemeTextPrimary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.5.sp,
+                    lineHeight = 19.sp,
+                    modifier = Modifier.horizontalScroll(hScroll)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullPageDocxReader(
+    extractedText: String,
+    onOpenExternal: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val paragraphs = remember(extractedText) {
+        extractedText.split("\n").filter { it.isNotBlank() }
+    }
+    LazyColumn(
+        modifier = modifier
+            .background(ReaderBgDark)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(vertical = 14.dp)
+    ) {
+        item(key = "docx_banner") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(ReaderBarBg)
+                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "DOCX Reader",
+                        color = ThemeTextPrimary,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Open in Docs/Office for full formatting & editing.",
+                        color = ThemeTextSecondary,
+                        fontSize = 11.5.sp
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                OutlinedButton(
+                    onClick = onOpenExternal,
+                    border = BorderStroke(1.dp, ThemeAccentBlue),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Open App", color = ThemeAccentBlue, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        if (paragraphs.isEmpty()) {
+            item(key = "docx_empty") {
+                Text(
+                    text = "No readable text found in this DOCX file. Tap Open App above to view it.",
+                    color = ThemeTextSecondary,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp
+                )
+            }
+        } else {
+            items(paragraphs.size, key = { it }) { idx ->
+                Text(
+                    text = paragraphs[idx],
+                    color = ThemeTextPrimary,
+                    fontSize = 14.5.sp,
+                    lineHeight = 23.sp
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Memory-efficient on-demand PDF viewer: opens PdfRenderer once and renders each page lazily
+ * as it scrolls into view using a mutex-protected IO renderer. Handles large PDFs smoothly.
+ */
+@Composable
+private fun LazyPdfDocumentViewer(
+    localFilePath: String,
+    onOpenExternal: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val pdfState by produceState<Result<Pair<ParcelFileDescriptor, PdfRenderer>>?>(
+        initialValue = null,
+        localFilePath
+    ) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val file = File(localFilePath)
+                if (!file.exists()) error("PDF file not found locally")
+                val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                fd to PdfRenderer(fd)
+            }
+        }
+    }
+
+    val renderMutex = remember(localFilePath) { Mutex() }
+
+    DisposableEffect(pdfState) {
+        onDispose {
+            pdfState?.getOrNull()?.let { (fd, renderer) ->
+                runCatching { renderer.close() }
+                runCatching { fd.close() }
+            }
+        }
+    }
+
+    val result = pdfState
+    when {
+        result == null -> {
+            Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(color = ThemeAccentBlue)
+                    Text("Opening PDF...", color = ThemeTextSecondary, fontSize = 12.sp)
+                }
+            }
+        }
+
+        result.isFailure -> {
+            Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(result.exceptionOrNull()?.message ?: "Failed to open PDF", color = ThemeAccentRed, fontSize = 13.sp)
+                    Button(onClick = onOpenExternal) {
+                        Text("Open in PDF App")
+                    }
+                }
+            }
+        }
+
+        else -> {
+            val renderer = result.getOrThrow().second
+            val pageCount = renderer.pageCount
+            LazyColumn(
+                modifier = modifier
+                    .background(ReaderBgDark)
+                    .padding(horizontal = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(vertical = 12.dp)
+            ) {
+                items(pageCount, key = { it }) { pageIndex ->
+                    PdfLazyPageItem(
+                        renderer = renderer,
+                        pageIndex = pageIndex,
+                        totalPages = pageCount,
+                        renderMutex = renderMutex
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PdfLazyPageItem(
+    renderer: PdfRenderer,
+    pageIndex: Int,
+    totalPages: Int,
+    renderMutex: Mutex
+) {
+    val pageBitmap by produceState<Bitmap?>(initialValue = null, renderer, pageIndex) {
+        value = withContext(Dispatchers.IO) {
+            renderMutex.withLock {
+                runCatching {
+                    val page = renderer.openPage(pageIndex)
+                    try {
+                        val scale = 2
+                        val w = (page.width * scale).coerceIn(480, 1440)
+                        val h = (page.height * scale).coerceIn(480, 2200)
+                        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        bmp.eraseColor(android.graphics.Color.WHITE)
+                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        bmp
+                    } finally {
+                        page.close()
+                    }
+                }.getOrNull()
+            }
+        }
+    }
+
+    DisposableEffect(pageBitmap) {
+        onDispose {
+            pageBitmap?.let { if (!it.isRecycled) it.recycle() }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "Page ${pageIndex + 1} / $totalPages",
+            color = ThemeTextMuted,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(start = 4.dp)
+        )
+        val bmp = pageBitmap
+        if (bmp != null && !bmp.isRecycled) {
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = "PDF page ${pageIndex + 1}",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(10.dp)),
+                contentScale = ContentScale.FillWidth
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(0.75f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(ReaderBarBg)
+                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.dp,
+                    color = ThemeAccentBlue
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoomableFullPageImageViewer(
+    localFilePath: String,
+    contentDescription: String,
+    modifier: Modifier = Modifier
+) {
+    val imageBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        initialValue = null,
+        localFilePath
+    ) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                BitmapFactory.decodeFile(localFilePath)?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+
+    var scale by remember(localFilePath) { mutableFloatStateOf(1f) }
+    var offset by remember(localFilePath) { mutableStateOf(Offset.Zero) }
+
+    Box(
+        modifier = modifier
+            .background(ReaderBgDark)
+            .pointerInput(localFilePath) {
+                detectTapGestures(
+                    onDoubleTap = {
+                        scale = if (scale > 1.2f) 1f else 2.5f
+                        offset = Offset.Zero
+                    }
+                )
+            }
+            .pointerInput(localFilePath) {
+                detectTransformGestures { _, pan, zoom, _ ->
+                    val newScale = (scale * zoom).coerceIn(1f, 5f)
+                    scale = newScale
+                    offset = if (newScale > 1f) {
+                        Offset(offset.x + pan.x, offset.y + pan.y)
+                    } else {
+                        Offset.Zero
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        val bmp = imageBitmap
+        if (bmp != null) {
+            Image(
+                bitmap = bmp,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale,
+                        translationX = offset.x,
+                        translationY = offset.y
+                    )
+            )
+        } else {
+            CircularProgressIndicator(color = ThemeAccentBlue)
+        }
+    }
+}
+
+// =========================================================================
+// REUSABLE NOTES LIST & FLASHCARD COMPONENTS
+// =========================================================================
 
 @Composable
 private fun NotesActionChip(
@@ -1110,7 +1827,7 @@ private fun EmptyNotesCard(
                 text = when {
                     isSearching -> "Try a different search keyword."
                     currentPath.isBlank() -> "Sync your Notes GitHub repo (reads res/) or create a subject folder to get started."
-                    else -> "Add a subfolder, write a Markdown note, or upload PDF / DOCX files."
+                    else -> "Add a subfolder, write a Markdown note, or upload PDF / DOCX / image files."
                 },
                 color = ThemeTextSecondary,
                 fontSize = 12.sp
@@ -1141,656 +1858,6 @@ private fun EmptyNotesCard(
             }
         }
     }
-}
-
-// =========================================================================
-// IN-APP NOTE FILE VIEWER & EDITOR OVERLAY
-// =========================================================================
-
-@Composable
-fun NoteFileViewerOverlay(
-    openedFile: OpenedNoteFile,
-    isSaving: Boolean,
-    onClose: () -> Unit,
-    onSaveText: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val entry = openedFile.entry
-    val isEditable = entry.fileType.isTextEditable
-
-    var isEditMode by remember(entry.relativePath) {
-        mutableStateOf(isEditable && openedFile.textContent.isBlank())
-    }
-    var draftContent by remember(entry.relativePath, openedFile.textContent) {
-        mutableStateOf(openedFile.textContent)
-    }
-    val hasUnsavedChanges = isEditable && draftContent != openedFile.textContent
-
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(22.dp))
-            .background(ThemeBgDark)
-            .border(1.dp, ThemeCardBorder, RoundedCornerShape(22.dp))
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Top Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(ThemeCardBg)
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                IconButton(onClick = onClose, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Close",
-                        tint = ThemeTextPrimary
-                    )
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = entry.name,
-                        color = ThemeTextPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "res/${entry.relativePath}",
-                        color = ThemeTextSecondary,
-                        fontSize = 10.5.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                if (isEditable) {
-                    // Read / Edit toggle
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(ThemeInnerBoxBg)
-                            .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(10.dp))
-                            .clickable { isEditMode = !isEditMode }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isEditMode) Icons.Default.Visibility else Icons.Default.Edit,
-                            contentDescription = if (isEditMode) "Preview" else "Edit",
-                            tint = ThemeAccentBlue,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Text(
-                            text = if (isEditMode) "Read" else "Edit",
-                            color = ThemeTextPrimary,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    // Save & Push button
-                    Button(
-                        onClick = { onSaveText(draftContent) },
-                        enabled = !isSaving && (hasUnsavedChanges || isEditMode),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (hasUnsavedChanges) ThemeAccentGreen else ThemeCardBgElevated,
-                            contentColor = if (hasUnsavedChanges) Color.Black else ThemeTextSecondary
-                        ),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.height(34.dp)
-                    ) {
-                        if (isSaving) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                strokeWidth = 2.dp,
-                                color = Color.Black
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Save,
-                                contentDescription = "Save",
-                                modifier = Modifier.size(15.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Save", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    // External Open Button for PDF / DOCX / Images / Other
-                    Button(
-                        onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = ThemeAccentBlue,
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.height(34.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                            contentDescription = "Open Externally",
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Open", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-            HorizontalDivider(color = ThemeCardBorder)
-
-            // Body Content
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
-                when (entry.fileType) {
-                    NoteFileType.MARKDOWN -> {
-                        if (isEditMode) {
-                            OutlinedTextField(
-                                value = draftContent,
-                                onValueChange = { draftContent = it },
-                                placeholder = { Text("Write Markdown here...", color = ThemeTextMuted) },
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(12.dp),
-                                textStyle = androidx.compose.ui.text.TextStyle(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 13.sp,
-                                    lineHeight = 20.sp,
-                                    color = ThemeTextPrimary
-                                ),
-                                colors = notesTextFieldColors()
-                            )
-                        } else {
-                            MarkdownWebViewPreview(
-                                markdown = draftContent,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                    }
-
-                    NoteFileType.TEXT -> {
-                        if (isEditMode) {
-                            OutlinedTextField(
-                                value = draftContent,
-                                onValueChange = { draftContent = it },
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(12.dp),
-                                textStyle = androidx.compose.ui.text.TextStyle(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 13.sp,
-                                    lineHeight = 20.sp,
-                                    color = ThemeTextPrimary
-                                ),
-                                colors = notesTextFieldColors()
-                            )
-                        } else {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(16.dp)
-                            ) {
-                                Text(
-                                    text = draftContent.ifBlank { "(Empty file)" },
-                                    color = ThemeTextPrimary,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 12.5.sp,
-                                    lineHeight = 19.sp
-                                )
-                            }
-                        }
-                    }
-
-                    NoteFileType.PDF -> {
-                        PdfDocumentViewer(
-                            localFilePath = openedFile.localFilePath,
-                            onOpenExternal = { openFileExternally(context, openedFile.localFilePath, entry.name) },
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-
-                    NoteFileType.DOCX -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(ThemeCardBg)
-                                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-                                    .padding(12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "DOCX Quick Preview",
-                                        color = ThemeTextPrimary,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = "For full formatting & editing, open in Docs / Office.",
-                                        color = ThemeTextSecondary,
-                                        fontSize = 11.sp
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                OutlinedButton(
-                                    onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
-                                    border = BorderStroke(1.dp, ThemeAccentBlue),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text("Open App", color = ThemeAccentBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(ThemeInnerBoxBg)
-                                    .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(16.dp))
-                                    .padding(14.dp)
-                            ) {
-                                Text(
-                                    text = openedFile.extractedDocText.ifBlank { "No readable text found in this DOCX file. Tap Open App above to view it." },
-                                    color = ThemeTextPrimary,
-                                    fontSize = 13.sp,
-                                    lineHeight = 20.sp
-                                )
-                            }
-                        }
-                    }
-
-                    NoteFileType.IMAGE -> {
-                        val imageBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
-                            initialValue = null,
-                            openedFile.localFilePath
-                        ) {
-                            value = withContext(Dispatchers.IO) {
-                                runCatching {
-                                    BitmapFactory.decodeFile(openedFile.localFilePath)?.asImageBitmap()
-                                }.getOrNull()
-                            }
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val bmp = imageBitmap
-                            if (bmp != null) {
-                                Image(
-                                    bitmap = bmp,
-                                    contentDescription = entry.name,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(RoundedCornerShape(14.dp)),
-                                    contentScale = ContentScale.Fit
-                                )
-                            } else {
-                                CircularProgressIndicator(color = ThemeAccentBlue)
-                            }
-                        }
-                    }
-
-                    else -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(24.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.InsertDriveFile,
-                                    contentDescription = null,
-                                    tint = ThemeAccentBlue,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                                Text(
-                                    text = entry.name,
-                                    color = ThemeTextPrimary,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "Downloaded offline (${formatFileSize(entry.sizeBytes)}). Open with an installed document viewer.",
-                                    color = ThemeTextSecondary,
-                                    fontSize = 12.sp
-                                )
-                                Button(
-                                    onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = ThemeAccentBlue, contentColor = Color.Black),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Open Externally", fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PdfDocumentViewer(
-    localFilePath: String,
-    onOpenExternal: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var pageCount by remember(localFilePath) { mutableStateOf(0) }
-    var loadError by remember(localFilePath) { mutableStateOf<String?>(null) }
-    var renderedPages by remember(localFilePath) { mutableStateOf<List<Bitmap>>(emptyList()) }
-    var isRendering by remember(localFilePath) { mutableStateOf(true) }
-
-    LaunchedEffect(localFilePath) {
-        isRendering = true
-        loadError = null
-        val result = withContext(Dispatchers.IO) {
-            runCatching {
-                val file = File(localFilePath)
-                if (!file.exists()) error("PDF file not found locally")
-                val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-                val renderer = PdfRenderer(fd)
-                val total = renderer.pageCount
-                val maxPreviewPages = total.coerceAtMost(30)
-                val bitmaps = mutableListOf<Bitmap>()
-                try {
-                    for (i in 0 until maxPreviewPages) {
-                        val page = renderer.openPage(i)
-                        try {
-                            val scale = 2
-                            val w = (page.width * scale).coerceIn(400, 1440)
-                            val h = (page.height * scale).coerceIn(400, 2200)
-                            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                            bmp.eraseColor(android.graphics.Color.WHITE)
-                            page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            bitmaps.add(bmp)
-                        } finally {
-                            page.close()
-                        }
-                    }
-                } finally {
-                    renderer.close()
-                    fd.close()
-                }
-                total to bitmaps
-            }
-        }
-        result.onSuccess { (total, bitmaps) ->
-            pageCount = total
-            renderedPages = bitmaps
-        }.onFailure { err ->
-            loadError = err.message ?: "Unable to render PDF"
-        }
-        isRendering = false
-    }
-
-    DisposableEffect(localFilePath) {
-        onDispose {
-            renderedPages.forEach { if (!it.isRecycled) it.recycle() }
-        }
-    }
-
-    when {
-        isRendering -> {
-            Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(color = ThemeAccentBlue)
-                    Text("Rendering PDF pages...", color = ThemeTextSecondary, fontSize = 12.sp)
-                }
-            }
-        }
-
-        loadError != null -> {
-            Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(loadError ?: "Failed to open PDF", color = ThemeAccentRed, fontSize = 13.sp)
-                    Button(onClick = onOpenExternal) {
-                        Text("Open in PDF App")
-                    }
-                }
-            }
-        }
-
-        else -> {
-            LazyColumn(
-                modifier = modifier.padding(horizontal = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(vertical = 12.dp)
-            ) {
-                items(renderedPages.size) { index ->
-                    val bmp = renderedPages[index]
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "Page ${index + 1} of $pageCount",
-                            color = ThemeTextMuted,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Image(
-                            bitmap = bmp.asImageBitmap(),
-                            contentDescription = "PDF page ${index + 1}",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, ThemeCardBorder, RoundedCornerShape(10.dp)),
-                            contentScale = ContentScale.FillWidth
-                        )
-                    }
-                }
-                if (pageCount > renderedPages.size) {
-                    item {
-                        OutlinedButton(
-                            onClick = onOpenExternal,
-                            modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, ThemeAccentBlue)
-                        ) {
-                            Text(
-                                "Showing first ${renderedPages.size} of $pageCount pages • Open Full PDF",
-                                color = ThemeAccentBlue,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MarkdownWebViewPreview(
-    markdown: String,
-    modifier: Modifier = Modifier
-) {
-    val html = remember(markdown) { markdownToDarkHtml(markdown) }
-    AndroidView(
-        modifier = modifier,
-        factory = { ctx ->
-            WebView(ctx).apply {
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                settings.javaScriptEnabled = false
-                settings.allowFileAccess = false
-                settings.loadWithOverviewMode = true
-                settings.useWideViewPort = false
-            }
-        },
-        update = { webView ->
-            webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
-        }
-    )
-}
-
-private fun markdownToDarkHtml(markdown: String): String {
-    val lines = markdown.replace("\r\n", "\n").split("\n")
-    val body = StringBuilder()
-    var inCodeBlock = false
-    var inList = false
-
-    fun closeList() {
-        if (inList) {
-            body.append("</ul>")
-            inList = false
-        }
-    }
-
-    fun escapeHtml(text: String): String = text
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-
-    fun formatInline(raw: String): String {
-        var s = escapeHtml(raw)
-        s = Regex("`([^`]+)`").replace(s) { "<code>${it.groupValues[1]}</code>" }
-        s = Regex("\\*\\*([^*]+)\\*\\*").replace(s) { "<strong>${it.groupValues[1]}</strong>" }
-        s = Regex("__([^_]+)__").replace(s) { "<strong>${it.groupValues[1]}</strong>" }
-        s = Regex("\\*([^*]+)\\*").replace(s) { "<em>${it.groupValues[1]}</em>" }
-        s = Regex("\\[([^\\]]+)]\\(([^)]+)\\)").replace(s) {
-            "<a href=\"${it.groupValues[2]}\">${it.groupValues[1]}</a>"
-        }
-        return s
-    }
-
-    for (line in lines) {
-        val trimmed = line.trim()
-        if (trimmed.startsWith("```")) {
-            closeList()
-            if (!inCodeBlock) {
-                body.append("<pre><code>")
-                inCodeBlock = true
-            } else {
-                body.append("</code></pre>")
-                inCodeBlock = false
-            }
-            continue
-        }
-        if (inCodeBlock) {
-            body.append(escapeHtml(line)).append("\n")
-            continue
-        }
-        when {
-            trimmed.isEmpty() -> {
-                closeList()
-            }
-            trimmed.startsWith("### ") -> {
-                closeList()
-                body.append("<h3>").append(formatInline(trimmed.drop(4))).append("</h3>")
-            }
-            trimmed.startsWith("## ") -> {
-                closeList()
-                body.append("<h2>").append(formatInline(trimmed.drop(3))).append("</h2>")
-            }
-            trimmed.startsWith("# ") -> {
-                closeList()
-                body.append("<h1>").append(formatInline(trimmed.drop(2))).append("</h1>")
-            }
-            trimmed == "-" || trimmed == "*" || trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
-                if (!inList) {
-                    body.append("<ul>")
-                    inList = true
-                }
-                body.append("<li>").append(formatInline(trimmed.drop(2).trim())).append("</li>")
-            }
-            trimmed.startsWith("> ") -> {
-                closeList()
-                body.append("<blockquote>").append(formatInline(trimmed.drop(2))).append("</blockquote>")
-            }
-            trimmed == "---" || trimmed == "***" -> {
-                closeList()
-                body.append("<hr/>")
-            }
-            else -> {
-                closeList()
-                body.append("<p>").append(formatInline(line)).append("</p>")
-            }
-        }
-    }
-    if (inCodeBlock) body.append("</code></pre>")
-    closeList()
-
-    return """
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <style>
-          body {
-            background: transparent;
-            color: #E6EDF3;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            font-size: 14px;
-            line-height: 1.65;
-            padding: 14px 16px 28px 16px;
-            margin: 0;
-            word-wrap: break-word;
-          }
-          h1, h2, h3 { color: #FFFFFF; margin-top: 18px; margin-bottom: 8px; }
-          h1 { font-size: 20px; border-bottom: 1px solid #30363D; padding-bottom: 6px; }
-          h2 { font-size: 17px; }
-          h3 { font-size: 15px; color: #79C0FF; }
-          p { margin: 8px 0; }
-          ul { padding-left: 20px; margin: 8px 0; }
-          li { margin: 4px 0; }
-          code {
-            background: rgba(110, 118, 129, 0.25);
-            color: #79C0FF;
-            padding: 2px 5px;
-            border-radius: 5px;
-            font-family: monospace;
-            font-size: 12.5px;
-          }
-          pre {
-            background: #0D1117;
-            border: 1px solid #30363D;
-            border-radius: 10px;
-            padding: 12px;
-            overflow-x: auto;
-          }
-          pre code { background: transparent; padding: 0; color: #E6EDF3; }
-          blockquote {
-            border-left: 3px solid #58A6FF;
-            margin: 10px 0;
-            padding: 4px 12px;
-            color: #8B949E;
-            background: rgba(88, 166, 255, 0.08);
-            border-radius: 0 8px 8px 0;
-          }
-          hr { border: none; border-top: 1px solid #30363D; margin: 14px 0; }
-          a { color: #58A6FF; text-decoration: none; }
-        </style>
-        </head>
-        <body>${body}</body>
-        </html>
-    """.trimIndent()
 }
 
 @Composable
@@ -1845,7 +1912,7 @@ private fun openFileExternally(context: Context, localFilePath: String, filename
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(Intent.createChooser(intent, "Open $filename"))
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         Toast.makeText(context, "No installed app can open $filename", Toast.LENGTH_SHORT).show()
     }
 }

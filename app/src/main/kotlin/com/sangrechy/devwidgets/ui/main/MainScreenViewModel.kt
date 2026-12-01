@@ -1110,6 +1110,17 @@ class MainScreenViewModel(private val repository: DataRepository) : ViewModel() 
         }
     }
 
+    fun resolveNoteAssetBlocking(requestedPath: String): java.io.File? {
+        val (owner, repo) = resolveNotesOwnerAndRepo()
+        val token = resolveNotesToken()
+        return notesRepo.resolveAssetBlocking(requestedPath, owner, repo, token)
+    }
+
+    fun fetchNoteUrlBlocking(url: String): Pair<String, ByteArray>? {
+        val token = resolveNotesToken()
+        return notesRepo.fetchAuthenticatedUrlBlocking(url, token)
+    }
+
     fun dismissMessage() {
         _syncMessage.value = null
     }
