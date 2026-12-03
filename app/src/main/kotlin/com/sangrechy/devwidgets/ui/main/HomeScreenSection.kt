@@ -1,173 +1,87 @@
 package com.sangrechy.devwidgets.ui.main
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.FormatPaint
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.Dp
-import com.sangrechy.devwidgets.data.WallpaperManager
-import com.sangrechy.devwidgets.data.WallpaperPreset
-import androidx.activity.compose.BackHandler
-import com.sangrechy.devwidgets.ui.notes.NoteFileViewerOverlay
-import com.sangrechy.devwidgets.ui.notes.NotesScreenContent
-import com.sangrechy.devwidgets.ui.problems.LeetCodeProblemDetailView
-import com.sangrechy.devwidgets.ui.problems.GeneralNoteEditorView
-import com.sangrechy.devwidgets.util.ChangelogParser
-import com.sangrechy.devwidgets.ui.problems.ProblemsScreenContent
-import com.sangrechy.devwidgets.ui.wallpaper.WallpaperScreenContent
-import com.sangrechy.devwidgets.ui.theme.*
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DrawerValue
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Commit
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
-import com.sangrechy.devwidgets.BuildConfig
 import com.sangrechy.devwidgets.R
-import com.sangrechy.devwidgets.data.DefaultDataRepository
 import com.sangrechy.devwidgets.data.model.AccountStatus
 import com.sangrechy.devwidgets.data.model.GitHubEvent
 import com.sangrechy.devwidgets.data.model.GitHubLanguageStat
-import android.appwidget.AppWidgetProvider
 import com.sangrechy.devwidgets.data.model.GitHubStats
 import com.sangrechy.devwidgets.data.model.LeetCodeStats
 import com.sangrechy.devwidgets.data.model.LeetCodeSubmission
 import com.sangrechy.devwidgets.data.model.ProblemTopicTag
 import com.sangrechy.devwidgets.data.model.WidgetDashboardData
 import com.sangrechy.devwidgets.ui.component.ContinuousCalendarHeatmap
-import com.sangrechy.devwidgets.widget.AutoRefreshScheduler
-import com.sangrechy.devwidgets.widget.CombinedHeatmapWidgetProvider
-import com.sangrechy.devwidgets.widget.DevActivityWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubHeatmapWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeCircleWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeCircleTallWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubCircleWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubCircleTallWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeHeatmapWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeWidgetProvider
+import com.sangrechy.devwidgets.ui.component.GoogleCard
+import com.sangrechy.devwidgets.ui.component.GoogleSectionHeader
+import com.sangrechy.devwidgets.ui.component.GoogleStatusPill
+import com.sangrechy.devwidgets.ui.component.googleGroupedShape
+import com.sangrechy.devwidgets.ui.theme.GoogleGreen
+import com.sangrechy.devwidgets.ui.theme.GoogleRed
+import com.sangrechy.devwidgets.ui.theme.GoogleYellow
 import com.sangrechy.devwidgets.widget.WidgetBitmapRenderer
-import com.sangrechy.devwidgets.widget.WidgetManagerHelper
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-
-// =========================================================================
-// 1. HOME SCREEN (LeetCode & GitHub Deep Insights)
-// =========================================================================
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeScreenContent(
     dashboardData: WidgetDashboardData,
@@ -178,380 +92,715 @@ internal fun HomeScreenContent(
     onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val statsLc = dashboardData.leetCode
+    val statsGh = dashboardData.gitHub
+
+    val displayedLc = remember(statsLc.recentSubmissions, feedLimit) {
+        statsLc.recentSubmissions.take(feedLimit.count)
+    }
+    val displayedGh = remember(statsGh.recentEvents, feedLimit) {
+        statsGh.recentEvents.take(feedLimit.count)
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(bottom = 28.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp)
     ) {
-        item(key = "home_tab_switcher") {
-        // Top Segmented Switcher [ LeetCode | GitHub ]
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(ThemeTopBarBg)
-                .border(
-                    1.dp,
-                    ThemeTopBarBorder,
-                    RoundedCornerShape(16.dp)
+        item(key = "platform_segmented_switcher") {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                val tabs = listOf(
+                    Triple(HomeTab.LEETCODE, "LeetCode", R.drawable.ic_leetcode_logo),
+                    Triple(HomeTab.GITHUB, "GitHub", R.drawable.ic_github_logo)
                 )
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            // LeetCode Tab Button
-            val isLcSelected = currentTab == HomeTab.LEETCODE
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (isLcSelected) ThemeCardBgElevated else Color.Transparent)
-                    .border(
-                        1.dp,
-                        if (isLcSelected) ThemeCardBorder else Color.Transparent,
-                        RoundedCornerShape(12.dp)
-                    )
-                    .clickable { onTabSelected(HomeTab.LEETCODE) }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_leetcode_logo),
-                        contentDescription = "LeetCode",
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "LeetCode",
-                        color = if (isLcSelected) ThemeAccentAmber else ThemeTextSecondary,
-                        fontWeight = if (isLcSelected) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = 14.sp
-                    )
-                }
-            }
-
-            // GitHub Tab Button
-            val isGhSelected = currentTab == HomeTab.GITHUB
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (isGhSelected) ThemeCardBgElevated else Color.Transparent)
-                    .border(
-                        1.dp,
-                        if (isGhSelected) ThemeCardBorder else Color.Transparent,
-                        RoundedCornerShape(12.dp)
-                    )
-                    .clickable { onTabSelected(HomeTab.GITHUB) }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_github_logo),
-                        contentDescription = "GitHub",
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "GitHub",
-                        color = if (isGhSelected) ThemeAccentGreen else ThemeTextSecondary,
-                        fontWeight = if (isGhSelected) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = 14.sp
+                tabs.forEachIndexed { index, (tab, label, logoRes) ->
+                    val selected = currentTab == tab
+                    SegmentedButton(
+                        selected = selected,
+                        onClick = { onTabSelected(tab) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = tabs.size),
+                        icon = {
+                            Image(
+                                painter = painterResource(logoRes),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
                     )
                 }
             }
         }
 
-        }
-
-        // Selected Platform View
-        item(key = "home_platform_${currentTab.name}") {
-            when (currentTab) {
-                HomeTab.LEETCODE -> LeetCodeDetailView(
-                    stats = dashboardData.leetCode,
-                    feedLimit = feedLimit,
-                    onFeedLimitSelected = onFeedLimitSelected,
-                    onNavigateToSettings = onNavigateToSettings
-                )
-                HomeTab.GITHUB -> GitHubDetailView(
-                    stats = dashboardData.gitHub,
-                    feedLimit = feedLimit,
-                    onFeedLimitSelected = onFeedLimitSelected,
-                    onNavigateToSettings = onNavigateToSettings
-                )
-            }
+        if (currentTab == HomeTab.LEETCODE) {
+            leetCodeHomeItems(
+                stats = statsLc,
+                displayedSubmissions = displayedLc,
+                feedLimit = feedLimit,
+                onFeedLimitSelected = onFeedLimitSelected,
+                onNavigateToSettings = onNavigateToSettings
+            )
+        } else {
+            gitHubHomeItems(
+                stats = statsGh,
+                displayedEvents = displayedGh,
+                feedLimit = feedLimit,
+                onFeedLimitSelected = onFeedLimitSelected,
+                onNavigateToSettings = onNavigateToSettings
+            )
         }
     }
 }
 
-@Composable
-private fun LeetCodeDetailView(
+private fun LazyListScope.leetCodeHomeItems(
     stats: LeetCodeStats,
+    displayedSubmissions: List<LeetCodeSubmission>,
     feedLimit: FeedLimit,
     onFeedLimitSelected: (FeedLimit) -> Unit,
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit
 ) {
-    val lcCircleBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, stats) {
-        value = withContext(Dispatchers.Default) {
-            WidgetBitmapRenderer.renderLeetCodeCircle(stats, sizePx = 420).asImageBitmap()
+    item(key = "lc_profile_card") {
+        ProfileHeaderCard(
+            logoRes = R.drawable.ic_leetcode_logo,
+            username = stats.username,
+            platformSubtitle = "LeetCode account",
+            status = stats.status,
+            onNavigateToSettings = onNavigateToSettings
+        )
+    }
+
+    if (stats.status != AccountStatus.CONNECTED) {
+        item(key = "lc_setup_callout") {
+            SetupAccountCallout(
+                title = "Connect LeetCode",
+                subtitle = "Add your username in Settings to sync solved counts, topic skills, and submission history.",
+                onSetup = onNavigateToSettings
+            )
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // User Profile & Status Card (Responsive & Collision Free with Dedicated Div Boxes)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(ThemeCardBg)
-                .border(
-                    1.dp,
-                    ThemeCardBorder,
-                    RoundedCornerShape(14.dp)
-                )
-                .padding(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Div Box 1: User Handle Container
-                Box(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(ThemeInnerBoxBg)
-                        .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(14.dp))
-                        .clickable { onNavigateToSettings() }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_leetcode_logo),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Text(
-                            text = if (stats.username.isNotBlank()) "@${stats.username}" else "@not_linked",
-                            color = ThemeTextPrimary,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+    item(key = "lc_solved_overview") {
+        LeetCodeSolvedOverviewCard(stats = stats)
+    }
 
-                Spacer(modifier = Modifier.width(12.dp))
-
-                AccountStatusBadge(
-                    status = stats.status,
-                    isVerifying = false,
-                    connectedText = "Connected",
-                    failedText = "Offline",
-                    onClick = onNavigateToSettings
-                )
-            }
-        }
-
-        // Setup Banner when Not Connected
-        if (stats.status != AccountStatus.CONNECTED) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(ThemeInnerBoxBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-                    .clickable { onNavigateToSettings() }
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Link your LeetCode Account",
-                            color = ThemeAccentAmber,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Tap here to set your username in Settings & view live solved problems & heatmap.",
-                            color = ThemeTextSecondary,
-                            fontSize = 11.5.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(ThemeAccentAmber)
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = "Setup →",
-                            color = Color.Black,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
-
-        // 1. The 3/4 Circular Gauge Card
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(ThemeCardBg)
-                .border(
-                    1.dp,
-                    ThemeCardBorder,
-                    RoundedCornerShape(14.dp)
-                )
-                .padding(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Solved Problems Gauge",
-                    color = ThemeTextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    val lcBmp = lcCircleBitmap
-                    if (lcBmp != null) {
-                        Image(
-                            bitmap = lcBmp,
-                            contentDescription = "LeetCode Progress Gauge",
-                            modifier = Modifier.size(150.dp)
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.size(150.dp))
-                    }
-
-                    val maxTarget = stats.totalSolved.coerceAtLeast(100)
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        DifficultyPill(label = "Easy", solved = stats.easySolved, max = maxTarget, color = Color(0xFFFFFFFF))
-                        DifficultyPill(label = "Medium", solved = stats.mediumSolved, max = maxTarget, color = Color(0xFFCCCCCC))
-                        DifficultyPill(label = "Hard", solved = stats.hardSolved, max = maxTarget, color = Color(0xFF888888))
-                    }
-                }
-            }
-        }
-
-        // 2. Submission Heatmap (Authentic Continuous Calendar)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(ThemeCardBg)
-                .border(
-                    1.dp,
-                    ThemeCardBorder,
-                    RoundedCornerShape(14.dp)
-                )
-                .padding(16.dp)
-        ) {
+    item(key = "lc_calendar_card") {
+        GoogleCard {
             ContinuousCalendarHeatmap(
                 rawDaysMap = stats.submissionCalendar.toDaysMap(),
                 isLeetCode = true
             )
         }
+    }
 
-        // 3. Bubble Map / Problem Topic Tags Cloud
-        LeetCodeBubbleMapCard(
+    item(key = "lc_topics_card") {
+        LeetCodeTopicsCard(
             topicTags = stats.topicTags,
             isConnected = stats.status == AccountStatus.CONNECTED
         )
+    }
 
-        // 4. Recent Submissions Feed
-        RecentSubmissionsCard(
-            submissions = stats.recentSubmissions,
+    item(key = "lc_recent_header") {
+        FeedSectionHeader(
+            title = "Recent submissions",
+            count = displayedSubmissions.size,
             feedLimit = feedLimit,
-            onFeedLimitSelected = onFeedLimitSelected,
+            onFeedLimitSelected = onFeedLimitSelected
+        )
+    }
+
+    if (displayedSubmissions.isEmpty()) {
+        item(key = "lc_recent_empty") {
+            GoogleCard {
+                Text(
+                    text = if (stats.status == AccountStatus.CONNECTED) {
+                        "No recent submissions found on this profile."
+                    } else {
+                        "Sync your LeetCode profile to view recent submissions."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    } else {
+        itemsIndexed(
+            items = displayedSubmissions,
+            key = { index, sub -> "lc_sub_${index}_${sub.titleSlug}_${sub.timestamp}" }
+        ) { index, sub ->
+            val shape = googleGroupedShape(index = index, count = displayedSubmissions.size)
+            val isAccepted = sub.statusDisplay.isBlank() || sub.statusDisplay.equals("Accepted", ignoreCase = true)
+            Column {
+                Surface(
+                    shape = shape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isAccepted) MaterialTheme.colorScheme.secondaryContainer
+                                    else MaterialTheme.colorScheme.errorContainer
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isAccepted) Icons.Rounded.Done else Icons.Rounded.Code,
+                                contentDescription = null,
+                                tint = if (isAccepted) MaterialTheme.colorScheme.onSecondaryContainer
+                                else MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = sub.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${sub.lang} • ${formatTimestamp(sub.timestamp)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Text(
+                                text = sub.statusDisplay.ifBlank { "Accepted" },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isAccepted) GoogleGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+                if (index < displayedSubmissions.lastIndex) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.gitHubHomeItems(
+    stats: GitHubStats,
+    displayedEvents: List<GitHubEvent>,
+    feedLimit: FeedLimit,
+    onFeedLimitSelected: (FeedLimit) -> Unit,
+    onNavigateToSettings: () -> Unit
+) {
+    item(key = "gh_profile_card") {
+        ProfileHeaderCard(
+            logoRes = R.drawable.ic_github_logo,
+            username = stats.username,
+            platformSubtitle = "GitHub account",
+            status = stats.status,
+            onNavigateToSettings = onNavigateToSettings
+        )
+    }
+
+    if (stats.status != AccountStatus.CONNECTED) {
+        item(key = "gh_setup_callout") {
+            SetupAccountCallout(
+                title = "Connect GitHub",
+                subtitle = "Configure your GitHub username and optional token in Settings to load contributions and activity.",
+                onSetup = onNavigateToSettings
+            )
+        }
+    }
+
+    item(key = "gh_overview_card") {
+        GitHubOverviewCard(stats = stats)
+    }
+
+    item(key = "gh_calendar_card") {
+        GoogleCard {
+            ContinuousCalendarHeatmap(
+                rawDaysMap = stats.contributionDays,
+                isLeetCode = false
+            )
+        }
+    }
+
+    item(key = "gh_languages_card") {
+        GitHubLanguagesCard(
+            languages = stats.topLanguages,
             isConnected = stats.status == AccountStatus.CONNECTED
+        )
+    }
+
+    item(key = "gh_recent_header") {
+        FeedSectionHeader(
+            title = "Recent activity",
+            count = displayedEvents.size,
+            feedLimit = feedLimit,
+            onFeedLimitSelected = onFeedLimitSelected
+        )
+    }
+
+    if (displayedEvents.isEmpty()) {
+        item(key = "gh_recent_empty") {
+            GoogleCard {
+                Text(
+                    text = if (stats.status == AccountStatus.CONNECTED) {
+                        "No recent public events found for this account."
+                    } else {
+                        "Sync your GitHub profile to view recent repository activity."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    } else {
+        itemsIndexed(
+            items = displayedEvents,
+            key = { index, ev -> "gh_ev_${index}_${ev.repoName}_${ev.createdAt}" }
+        ) { index, event ->
+            val shape = googleGroupedShape(index = index, count = displayedEvents.size)
+            Column {
+                Surface(
+                    shape = shape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Commit,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = event.repoName,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${event.actionSummary.ifBlank { event.type }} • ${formatIsoDate(event.createdAt)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Text(
+                                text = event.type.replace("Event", ""),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+                if (index < displayedEvents.lastIndex) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileHeaderCard(
+    logoRes: Int,
+    username: String,
+    platformSubtitle: String,
+    status: AccountStatus,
+    onNavigateToSettings: () -> Unit
+) {
+    GoogleCard(onClick = onNavigateToSettings) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(logoRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (username.isNotBlank()) "@$username" else "Not linked",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = platformSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            GoogleStatusPill(
+                status = status,
+                connectedText = "Connected",
+                failedText = "Offline"
+            )
+        }
+    }
+}
+
+@Composable
+private fun SetupAccountCallout(
+    title: String,
+    subtitle: String,
+    onSetup: () -> Unit
+) {
+    GoogleCard(
+        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+        onClick = onSetup
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            FilledTonalButton(
+                onClick = onSetup,
+                shape = CircleShape
+            ) {
+                Text("Set up")
+            }
+        }
+    }
+}
+
+@Composable
+private fun LeetCodeSolvedOverviewCard(stats: LeetCodeStats) {
+    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+
+    GoogleCard(contentPadding = PaddingValues(20.dp)) {
+        Text(
+            text = "Solved problems",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(132.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val strokeWidth = 12.dp.toPx()
+                    val inset = strokeWidth / 2f
+                    val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+                    val topLeft = Offset(inset, inset)
+                    val startAngle = 135f
+                    val fullSweep = 270f
+
+                    drawArc(
+                        color = trackColor,
+                        startAngle = startAngle,
+                        sweepAngle = fullSweep,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                    )
+
+                    val total = (stats.easySolved + stats.mediumSolved + stats.hardSolved).coerceAtLeast(1)
+                    if (stats.totalSolved > 0) {
+                        var cursor = startAngle
+                        val segments = listOf(
+                            stats.easySolved to GoogleGreen,
+                            stats.mediumSolved to GoogleYellow,
+                            stats.hardSolved to GoogleRed
+                        ).filter { it.first > 0 }
+
+                        segments.forEach { (count, color) ->
+                            val sweep = (count.toFloat() / total.toFloat()) * fullSweep
+                            drawArc(
+                                color = color,
+                                startAngle = cursor,
+                                sweepAngle = sweep.coerceAtLeast(4f),
+                                useCenter = false,
+                                topLeft = topLeft,
+                                size = arcSize,
+                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                            )
+                            cursor += sweep
+                        }
+                    }
+                }
+
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "${stats.totalSolved}",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Solved",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            val maxTarget = stats.totalSolved.coerceAtLeast(50)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                DifficultyProgressRow(
+                    label = "Easy",
+                    solved = stats.easySolved,
+                    max = maxTarget,
+                    accent = GoogleGreen
+                )
+                DifficultyProgressRow(
+                    label = "Medium",
+                    solved = stats.mediumSolved,
+                    max = maxTarget,
+                    accent = GoogleYellow
+                )
+                DifficultyProgressRow(
+                    label = "Hard",
+                    solved = stats.hardSolved,
+                    max = maxTarget,
+                    accent = GoogleRed
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DifficultyProgressRow(
+    label: String,
+    solved: Int,
+    max: Int,
+    accent: Color
+) {
+    val progress = if (max > 0) (solved.toFloat() / max.toFloat()).coerceIn(0f, 1f) else 0f
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(accent)
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(
+                text = "$solved",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape),
+            color = accent,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            strokeCap = StrokeCap.Round,
+            gapSize = 0.dp,
+            drawStopIndicator = {}
         )
     }
 }
 
 @Composable
-private fun DifficultyPill(label: String, solved: Int, max: Int, color: Color) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(ThemeInnerBoxBg)
-            .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(12.dp))
-            .padding(horizontal = 10.dp, vertical = 7.dp)
-    ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+private fun GitHubOverviewCard(stats: GitHubStats) {
+    val ghTypeMapBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, stats) {
+        value = withContext(Dispatchers.Default) {
+            WidgetBitmapRenderer.renderGitHubTypeMap(stats, sizePx = 420).asImageBitmap()
+        }
+    }
+
+    GoogleCard(contentPadding = PaddingValues(20.dp)) {
+        Text(
+            text = "Contribution breakdown",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            val ghBmp = ghTypeMapBitmap
+            if (ghBmp != null) {
+                Image(
+                    bitmap = ghBmp,
+                    contentDescription = "Contribution radar",
+                    modifier = Modifier.size(136.dp)
+                )
+            } else {
+                Spacer(modifier = Modifier.size(136.dp))
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .clip(CircleShape)
-                            .background(color)
+                    GitHubStatTile(
+                        label = "Commits",
+                        value = stats.commitsCount,
+                        modifier = Modifier.weight(1f)
                     )
-                    Text(text = label, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    GitHubStatTile(
+                        label = "PRs",
+                        value = stats.pullRequestsCount,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
-                Text(text = "$solved", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    GitHubStatTile(
+                        label = "Issues",
+                        value = stats.issuesCount,
+                        modifier = Modifier.weight(1f)
+                    )
+                    GitHubStatTile(
+                        label = "Reviews",
+                        value = stats.reviewsCount,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
-            Spacer(modifier = Modifier.height(5.dp))
-            val fraction = if (max > 0) (solved.toFloat() / max.toFloat()).coerceIn(0f, 1f) else 0f
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(CircleShape)
-                    .background(Color(0x26FFFFFF))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(fraction)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(color)
-                )
-            }
+        }
+    }
+}
+
+@Composable
+private fun GitHubStatTile(
+    label: String,
+    value: Int,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = "$value",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LeetCodeBubbleMapCard(
+private fun LeetCodeTopicsCard(
     topicTags: List<ProblemTopicTag>,
-    isConnected: Boolean = false
+    isConnected: Boolean
 ) {
     var selectedCategory by remember { mutableStateOf("All") }
     val categories = listOf("All", "Fundamental", "Intermediate", "Advanced")
@@ -561,503 +810,90 @@ private fun LeetCodeBubbleMapCard(
         else topicTags.filter { it.category.equals(selectedCategory, ignoreCase = true) }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(ThemeCardBg)
-            .border(
-                1.dp,
-                ThemeCardBorder,
-                RoundedCornerShape(14.dp)
-            )
-            .padding(16.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Skills & Problem Topics Cloud",
-                    color = ThemeTextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "${filteredTags.size} Topics",
-                    color = ThemeTextSecondary,
-                    fontSize = 11.sp
-                )
-            }
-
-            // Category filter pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                categories.forEach { cat ->
-                    val isSelected = selectedCategory == cat
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (isSelected) ThemeAccentAmber.copy(alpha = 0.2f) else ThemeInnerBoxBg)
-                            .border(
-                                1.dp,
-                                if (isSelected) ThemeAccentAmber else ThemeInnerBoxBorder,
-                                RoundedCornerShape(8.dp)
-                            )
-                            .clickable { selectedCategory = cat }
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = cat,
-                            color = if (isSelected) ThemeAccentAmber else ThemeTextSecondary,
-                            fontSize = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                        )
-                    }
-                }
-            }
-
-            // Flow of topic bubbles
-            if (filteredTags.isEmpty()) {
-                val emptyMessage = if (isConnected) {
-                    if (topicTags.isEmpty()) "No solved problem topics found for this profile yet."
-                    else "No topic data available in category '$selectedCategory'."
-                } else {
-                    "No topic data available yet. Link and sync your LeetCode account in Settings."
-                }
-                Text(
-                    text = emptyMessage,
-                    color = ThemeTextMuted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-            } else {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    filteredTags.forEach { tag ->
-                        TopicBubbleChip(tag = tag)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TopicBubbleChip(tag: ProblemTopicTag) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(ThemeInnerBoxBg)
-            .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(10.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(
-                text = tag.name,
-                color = ThemeTextPrimary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(ThemePillBg)
-                    .padding(horizontal = 5.dp, vertical = 1.dp)
-            ) {
-                Text(
-                    text = "${tag.solvedCount}",
-                    color = ThemeTextSecondary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RecentSubmissionsCard(
-    submissions: List<LeetCodeSubmission>,
-    feedLimit: FeedLimit,
-    onFeedLimitSelected: (FeedLimit) -> Unit,
-    isConnected: Boolean = false
-) {
-    val displayed: List<LeetCodeSubmission> = remember(submissions, feedLimit) {
-        submissions.take(feedLimit.count)
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(ThemeCardBg)
-            .border(
-                1.dp,
-                ThemeCardBorder,
-                RoundedCornerShape(14.dp)
-            )
-            .padding(16.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Text(
-                        text = "Recent Submissions",
-                        color = ThemeTextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Showing ${displayed.size} submissions",
-                        color = ThemeTextSecondary,
-                        fontSize = 11.sp
-                    )
-                }
-
-                // Limit switcher: 10 | 50 | 100
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(ThemeInnerBoxBg)
-                        .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(8.dp))
-                        .padding(2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    FeedLimit.values().forEach { limit ->
-                        val isSelected = feedLimit == limit
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(if (isSelected) ThemeTextPrimary else Color.Transparent)
-                                .clickable { onFeedLimitSelected(limit) }
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "${limit.count}",
-                                color = if (isSelected) ThemeBgDark else ThemeTextSecondary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (displayed.isEmpty()) {
-                val emptyMessage = if (isConnected) {
-                    "No recent submissions found for this profile."
-                } else {
-                    "No recent submissions logged. Sync your profile to view history."
-                }
-                Text(
-                    text = emptyMessage,
-                    color = ThemeTextMuted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    displayed.forEach { sub ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(ThemeInnerBoxBg)
-                                .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 9.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = sub.title,
-                                    color = ThemeTextPrimary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "${sub.lang} • ${formatTimestamp(sub.timestamp)}",
-                                    color = ThemeTextSecondary,
-                                    fontSize = 10.5.sp
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(ThemePillBg)
-                                    .padding(horizontal = 7.dp, vertical = 3.dp)
-                            ) {
-                                Text(
-                                    text = sub.statusDisplay.ifBlank { "Accepted" },
-                                    color = ThemeTextSecondary,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-
-// -------------------------------------------------------------------------
-// GitHub Detail Screen
-// -------------------------------------------------------------------------
-
-@Composable
-private fun GitHubDetailView(
-    stats: GitHubStats,
-    feedLimit: FeedLimit,
-    onFeedLimitSelected: (FeedLimit) -> Unit,
-    onNavigateToSettings: () -> Unit = {}
-) {
-    val ghTypeMapBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, stats) {
-        value = withContext(Dispatchers.Default) {
-            WidgetBitmapRenderer.renderGitHubTypeMap(stats, sizePx = 420).asImageBitmap()
-        }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // User Profile & Status Card (Responsive & Collision Free with Dedicated Div Boxes)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(ThemeCardBg)
-                .border(
-                    1.dp,
-                    ThemeCardBorder,
-                    RoundedCornerShape(14.dp)
-                )
-                .padding(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Div Box 1: User Handle Container
-                Box(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(ThemeInnerBoxBg)
-                        .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(14.dp))
-                        .clickable { onNavigateToSettings() }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_github_logo),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Text(
-                            text = if (stats.username.isNotBlank()) "@${stats.username}" else "@not_linked",
-                            color = ThemeTextPrimary,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                AccountStatusBadge(
-                    status = stats.status,
-                    isVerifying = false,
-                    connectedText = "Connected",
-                    failedText = "Offline",
-                    onClick = onNavigateToSettings
-                )
-            }
-        }
-
-        // Setup Banner when Not Connected
-        if (stats.status != AccountStatus.CONNECTED) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(ThemeInnerBoxBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-                    .clickable { onNavigateToSettings() }
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Link your GitHub Account",
-                            color = ThemeAccentGreen,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Tap here to configure your username & token in Settings to view radar & commits.",
-                            color = ThemeTextSecondary,
-                            fontSize = 11.5.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(ThemeAccentGreen)
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = "Setup →",
-                            color = Color.Black,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
-
-        // 1. Spider Radar Activity Card
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(ThemeCardBg)
-                .border(
-                    1.dp,
-                    ThemeCardBorder,
-                    RoundedCornerShape(14.dp)
-                )
-                .padding(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Activity Radar & Contribution Types",
-                    color = ThemeTextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    val ghBmp = ghTypeMapBitmap
-                    if (ghBmp != null) {
-                        Image(
-                            bitmap = ghBmp,
-                            contentDescription = "GitHub Spider Radar",
-                            modifier = Modifier.size(150.dp)
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.size(150.dp))
-                    }
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ContribMetricItem(label = "Commits", count = stats.commitsCount, color = Color(0xFFFFFFFF))
-                        ContribMetricItem(label = "Pull Requests", count = stats.pullRequestsCount, color = Color(0xFFE0E0E0))
-                        ContribMetricItem(label = "Issues", count = stats.issuesCount, color = Color(0xFFCCCCCC))
-                        ContribMetricItem(label = "Code Reviews", count = stats.reviewsCount, color = Color(0xFFA0A0A0))
-                    }
-                }
-            }
-        }
-
-        // 2. Contribution Heatmap (Authentic Continuous Calendar)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(ThemeCardBg)
-                .border(
-                    1.dp,
-                    ThemeCardBorder,
-                    RoundedCornerShape(14.dp)
-                )
-                .padding(16.dp)
-        ) {
-            ContinuousCalendarHeatmap(
-                rawDaysMap = stats.contributionDays,
-                isLeetCode = false
-            )
-        }
-
-        // 3. Top Languages Breakdown
-        GitHubLanguagesCard(
-            languages = stats.topLanguages,
-            isConnected = stats.status == AccountStatus.CONNECTED
-        )
-
-        // 4. Recent GitHub Events Feed
-        RecentGitHubEventsCard(
-            events = stats.recentEvents,
-            feedLimit = feedLimit,
-            onFeedLimitSelected = onFeedLimitSelected,
-            isConnected = stats.status == AccountStatus.CONNECTED
-        )
-    }
-}
-
-@Composable
-private fun ContribMetricItem(label: String, count: Int, color: Color) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(ThemeInnerBoxBg)
-            .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(12.dp))
-            .padding(horizontal = 10.dp, vertical = 7.dp)
-    ) {
+    GoogleCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(color)
+            Text(
+                text = "Problem topics",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "${filteredTags.size} topics",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            categories.forEach { cat ->
+                val selected = selectedCategory == cat
+                FilterChip(
+                    selected = selected,
+                    onClick = { selectedCategory = cat },
+                    label = { Text(cat) },
+                    leadingIcon = if (selected) {
+                        {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    } else null
                 )
-                Text(text = label, color = ThemeTextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
-            Text(text = "$count", color = ThemeTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        if (filteredTags.isEmpty()) {
+            Text(
+                text = if (isConnected) "No topics recorded in this category yet."
+                else "Link your LeetCode profile to view topic breakdown.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                filteredTags.forEach { tag ->
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = tag.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${tag.solvedCount}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1066,102 +902,72 @@ private fun ContribMetricItem(label: String, count: Int, color: Color) {
 @Composable
 private fun GitHubLanguagesCard(
     languages: List<GitHubLanguageStat>,
-    isConnected: Boolean = false
+    isConnected: Boolean
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(ThemeCardBg)
-            .border(
-                1.dp,
-                ThemeCardBorder,
-                RoundedCornerShape(14.dp)
+    GoogleCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Top languages",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
-            .padding(16.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Top Languages & Technologies",
-                    color = ThemeTextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "${languages.size} Tracked",
-                    color = ThemeTextSecondary,
-                    fontSize = 11.sp
-                )
-            }
+            Text(
+                text = "${languages.size} tracked",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
-            if (languages.isEmpty()) {
-                val emptyMessage = if (isConnected) {
-                    "No public language statistics found for this profile yet."
-                } else {
-                    "No public language statistics available. Sync your profile to populate repositories."
-                }
-                Text(
-                    text = emptyMessage,
-                    color = ThemeTextMuted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-            } else {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    languages.forEach { lang ->
-                        val parsedColor = try {
-                            val c = android.graphics.Color.parseColor(lang.colorHex)
-                            val lum = (0.299 * android.graphics.Color.red(c) + 0.587 * android.graphics.Color.green(c) + 0.114 * android.graphics.Color.blue(c)).toInt().coerceIn(120, 255)
-                            Color(lum, lum, lum)
-                        } catch (_: Exception) {
-                            Color(0xFFD4D4D4)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(ThemeInnerBoxBg)
-                                .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(10.dp))
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (languages.isEmpty()) {
+            Text(
+                text = if (isConnected) "No public language breakdown found yet."
+                else "Sync your GitHub account to view repository languages.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                languages.forEach { lang ->
+                    val dotColor = try {
+                        Color(android.graphics.Color.parseColor(lang.colorHex))
+                    } catch (_: Exception) {
+                        MaterialTheme.colorScheme.primary
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(parsedColor)
-                                )
-                                Text(
-                                    text = lang.name,
-                                    color = ThemeTextPrimary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(ThemePillBg)
-                                        .padding(horizontal = 5.dp, vertical = 1.dp)
-                                ) {
-                                    Text(
-                                        text = "${lang.repoCount} repos",
-                                        color = ThemeTextSecondary,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(dotColor)
+                            )
+                            Text(
+                                text = lang.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${lang.repoCount}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -1171,142 +977,50 @@ private fun GitHubLanguagesCard(
 }
 
 @Composable
-private fun RecentGitHubEventsCard(
-    events: List<GitHubEvent>,
+private fun FeedSectionHeader(
+    title: String,
+    count: Int,
     feedLimit: FeedLimit,
-    onFeedLimitSelected: (FeedLimit) -> Unit,
-    isConnected: Boolean = false
+    onFeedLimitSelected: (FeedLimit) -> Unit
 ) {
-    val displayed: List<GitHubEvent> = remember(events, feedLimit) {
-        events.take(feedLimit.count)
-    }
-
-    Box(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(ThemeCardBg)
-            .border(
-                1.dp,
-                ThemeCardBorder,
-                RoundedCornerShape(14.dp)
-            )
-            .padding(16.dp)
+            .padding(top = 4.dp, start = 4.dp, end = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Text(
-                        text = "Recent GitHub Activity",
-                        color = ThemeTextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Showing ${displayed.size} events",
-                        color = ThemeTextSecondary,
-                        fontSize = 11.sp
-                    )
-                }
+        Column(modifier = Modifier.weight(1f)) {
+            GoogleSectionHeader(title = title)
+            Text(
+                text = "Showing $count items",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp)
+            )
+        }
 
-                // Limit switcher: 10 | 50 | 100
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(ThemeInnerBoxBg)
-                        .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(8.dp))
-                        .padding(2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FeedLimit.entries.forEach { limit ->
+                val selected = feedLimit == limit
+                Surface(
+                    onClick = { onFeedLimitSelected(limit) },
+                    shape = CircleShape,
+                    color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
-                    FeedLimit.values().forEach { limit ->
-                        val isSelected = feedLimit == limit
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(if (isSelected) ThemeTextPrimary else Color.Transparent)
-                                .clickable { onFeedLimitSelected(limit) }
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "${limit.count}",
-                                color = if (isSelected) ThemeBgDark else ThemeTextSecondary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (displayed.isEmpty()) {
-                val emptyMessage = if (isConnected) {
-                    "No recent public events recorded for this profile."
-                } else {
-                    "No recent public events recorded. Sync your profile to load contributions."
-                }
-                Text(
-                    text = emptyMessage,
-                    color = ThemeTextMuted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    displayed.forEach { event ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(ThemeInnerBoxBg)
-                                .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 9.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = event.repoName,
-                                    color = ThemeTextPrimary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "${event.actionSummary.ifBlank { event.type }} • ${formatIsoDate(event.createdAt)}",
-                                    color = ThemeTextSecondary,
-                                    fontSize = 10.5.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(ThemePillBg)
-                                    .padding(horizontal = 7.dp, vertical = 3.dp)
-                            ) {
-                                Text(
-                                    text = event.type.replace("Event", ""),
-                                    color = ThemeTextSecondary,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        text = "${limit.count}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
                 }
             }
         }
     }
 }
-
 
 private fun formatTimestamp(epochSeconds: Long): String {
     return try {

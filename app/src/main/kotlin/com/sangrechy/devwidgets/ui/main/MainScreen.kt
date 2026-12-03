@@ -1,167 +1,106 @@
 package com.sangrechy.devwidgets.ui.main
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.FormatPaint
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.Dp
-import com.sangrechy.devwidgets.data.WallpaperManager
-import com.sangrechy.devwidgets.data.WallpaperPreset
-import androidx.activity.compose.BackHandler
-import com.sangrechy.devwidgets.ui.notes.NoteFileViewerOverlay
-import com.sangrechy.devwidgets.ui.notes.NotesScreenContent
-import com.sangrechy.devwidgets.ui.problems.LeetCodeProblemDetailView
-import com.sangrechy.devwidgets.ui.problems.GeneralNoteEditorView
-import com.sangrechy.devwidgets.util.ChangelogParser
-import com.sangrechy.devwidgets.ui.problems.ProblemsScreenContent
-import com.sangrechy.devwidgets.ui.wallpaper.WallpaperScreenContent
-import com.sangrechy.devwidgets.ui.theme.*
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import com.sangrechy.devwidgets.BuildConfig
-import com.sangrechy.devwidgets.R
 import com.sangrechy.devwidgets.data.DefaultDataRepository
+import com.sangrechy.devwidgets.data.WallpaperManager
 import com.sangrechy.devwidgets.data.model.AccountStatus
-import com.sangrechy.devwidgets.data.model.GitHubEvent
-import com.sangrechy.devwidgets.data.model.GitHubLanguageStat
-import android.appwidget.AppWidgetProvider
-import com.sangrechy.devwidgets.data.model.GitHubStats
-import com.sangrechy.devwidgets.data.model.LeetCodeStats
-import com.sangrechy.devwidgets.data.model.LeetCodeSubmission
-import com.sangrechy.devwidgets.data.model.ProblemTopicTag
-import com.sangrechy.devwidgets.data.model.WidgetDashboardData
-import com.sangrechy.devwidgets.ui.component.ContinuousCalendarHeatmap
+import com.sangrechy.devwidgets.ui.component.GoogleStatusPill
+import com.sangrechy.devwidgets.ui.notes.NoteFileViewerOverlay
+import com.sangrechy.devwidgets.ui.notes.NotesScreenContent
+import com.sangrechy.devwidgets.ui.problems.LeetCodeProblemDetailView
+import com.sangrechy.devwidgets.ui.problems.ProblemsScreenContent
+import com.sangrechy.devwidgets.ui.theme.GoogleGreen
+import com.sangrechy.devwidgets.ui.wallpaper.WallpaperScreenContent
+import com.sangrechy.devwidgets.util.ChangelogParser
 import com.sangrechy.devwidgets.widget.AutoRefreshScheduler
-import com.sangrechy.devwidgets.widget.CombinedHeatmapWidgetProvider
 import com.sangrechy.devwidgets.widget.DevActivityWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubHeatmapWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeCircleWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeCircleTallWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubCircleWidgetProvider
-import com.sangrechy.devwidgets.widget.GitHubCircleTallWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeHeatmapWidgetProvider
-import com.sangrechy.devwidgets.widget.LeetCodeWidgetProvider
-import com.sangrechy.devwidgets.widget.WidgetBitmapRenderer
-import com.sangrechy.devwidgets.widget.WidgetManagerHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import java.time.Instant
+import kotlinx.coroutines.withContext
+
+private data class NavDestination(
+    val screen: AppScreen,
+    val label: String,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -219,22 +158,31 @@ fun MainScreen(
     val syncMessage by viewModel.syncMessage.collectAsStateWithLifecycle()
     val dashboardData by viewModel.dashboardData.collectAsStateWithLifecycle()
 
-
-
     val showUpdateDialog by viewModel.showUpdateDialog.collectAsStateWithLifecycle()
     val updateInfo by viewModel.updateInfo.collectAsStateWithLifecycle()
     val showLogoutDialog by viewModel.showLogoutDialog.collectAsStateWithLifecycle()
 
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val coroutineScope = rememberCoroutineScope()
+    val appWallpaperType by viewModel.appWallpaperType.collectAsState()
+    val appWallpaperPreset by viewModel.appWallpaperPreset.collectAsState()
+    val appWallpaperCustomPath by viewModel.appWallpaperCustomPath.collectAsState()
+    val appWallpaperDim by viewModel.appWallpaperDim.collectAsState()
+    val widgetWallpaperType by viewModel.widgetWallpaperType.collectAsState()
+    val widgetSpecificWallpapers by viewModel.widgetSpecificWallpapers.collectAsState()
 
-    // Sync profiles and check updates silently on initial launch
+    val wallpaperBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        initialValue = null,
+        appWallpaperType, appWallpaperPreset, appWallpaperCustomPath
+    ) {
+        value = withContext(Dispatchers.IO) {
+            WallpaperManager.getAppWallpaperBitmap(context, 1080, 2400)?.asImageBitmap()
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.syncSilently()
         viewModel.checkForUpdates(manual = false)
     }
 
-    // Active foreground auto-refresh loop matching chosen cadence
     LaunchedEffect(selectedInterval) {
         val delayMs = AutoRefreshScheduler.parseIntervalToMillis(selectedInterval)
         while (isActive) {
@@ -246,308 +194,80 @@ fun MainScreen(
         }
     }
 
-    val bgGradient = remember {
-        Brush.verticalGradient(
-            listOf(
-                ThemeBgTop,
-                ThemeBgMid,
-                ThemeBgBottom
-            )
+    if (currentScreen == AppScreen.WALLPAPER) {
+        BackHandler { viewModel.setScreen(AppScreen.SETTINGS) }
+    }
+
+    val destinations = remember {
+        listOf(
+            NavDestination(AppScreen.HOME, "Home", Icons.Filled.Home, Icons.Outlined.Home),
+            NavDestination(AppScreen.PROBLEMS, "Problems", Icons.Filled.Code, Icons.Outlined.Code),
+            NavDestination(AppScreen.NOTES, "Notes", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
+            NavDestination(AppScreen.WIDGETS, "Widgets", Icons.Filled.Widgets, Icons.Outlined.Widgets),
+            NavDestination(AppScreen.SETTINGS, "Settings", Icons.Filled.Settings, Icons.Outlined.Settings)
         )
     }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        gesturesEnabled = drawerState.isOpen,
-        drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = ThemeDrawerBg,
-                drawerContentColor = ThemeTextPrimary,
-                modifier = Modifier.width(300.dp)
-            ) {
-                // Drawer Header
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(ThemeDrawerHeaderBg)
-                        .padding(20.dp)
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_skill_jane),
-                        contentDescription = "Chibi Jane Logo",
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .border(1.5.dp, ThemeCardBorder, CircleShape)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "Dev Life",
-                        color = ThemeTextPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
-                    Text(
-                        text = "v${BuildConfig.VERSION_NAME} • Multi-Platform Hub",
-                        color = ThemeTextSecondary,
-                        fontSize = 12.sp
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Accounts Mini Status
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        MiniAccountChip(
-                            name = "LeetCode",
-                            status = dashboardData.leetCode.status,
-                            color = ThemeAccentAmber
-                        )
-                        MiniAccountChip(
-                            name = "GitHub",
-                            status = dashboardData.gitHub.status,
-                            color = ThemeAccentGreen
-                        )
-                    }
-                }
-
-                HorizontalDivider(color = ThemeCardBorder)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Navigation Items
-                NavigationDrawerItem(
-                    label = { Text("Home", fontWeight = FontWeight.SemiBold) },
-                    selected = currentScreen == AppScreen.HOME,
-                    onClick = {
-                        viewModel.setScreen(AppScreen.HOME)
-                        coroutineScope.launch { drawerState.close() }
-                    },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = ThemeDrawerItemSelected,
-                        selectedTextColor = ThemeTextPrimary,
-                        selectedIconColor = ThemeAccentBlue,
-                        unselectedTextColor = ThemeTextSecondary,
-                        unselectedIconColor = ThemeTextMuted
-                    ),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                )
-
-                NavigationDrawerItem(
-                    label = { Text("Problems", fontWeight = FontWeight.SemiBold) },
-                    selected = currentScreen == AppScreen.PROBLEMS,
-                    onClick = {
-                        viewModel.setScreen(AppScreen.PROBLEMS)
-                        coroutineScope.launch { drawerState.close() }
-                    },
-                    icon = { Icon(Icons.Default.Code, contentDescription = "Problems") },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = ThemeDrawerItemSelected,
-                        selectedTextColor = ThemeTextPrimary,
-                        selectedIconColor = ThemeAccentBlue,
-                        unselectedTextColor = ThemeTextSecondary,
-                        unselectedIconColor = ThemeTextMuted
-                    ),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                )
-
-                NavigationDrawerItem(
-                    label = { Text("Notes", fontWeight = FontWeight.SemiBold) },
-                    selected = currentScreen == AppScreen.NOTES,
-                    onClick = {
-                        viewModel.setScreen(AppScreen.NOTES)
-                        coroutineScope.launch { drawerState.close() }
-                    },
-                    icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = "Notes") },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = ThemeDrawerItemSelected,
-                        selectedTextColor = ThemeTextPrimary,
-                        selectedIconColor = ThemeAccentBlue,
-                        unselectedTextColor = ThemeTextSecondary,
-                        unselectedIconColor = ThemeTextMuted
-                    ),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                )
-
-                NavigationDrawerItem(
-                    label = { Text("Widgets", fontWeight = FontWeight.SemiBold) },
-                    selected = currentScreen == AppScreen.WIDGETS,
-                    onClick = {
-                        viewModel.setScreen(AppScreen.WIDGETS)
-                        coroutineScope.launch { drawerState.close() }
-                    },
-                    icon = { Icon(Icons.Default.Widgets, contentDescription = "Widgets") },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = ThemeDrawerItemSelected,
-                        selectedTextColor = ThemeTextPrimary,
-                        selectedIconColor = ThemeAccentBlue,
-                        unselectedTextColor = ThemeTextSecondary,
-                        unselectedIconColor = ThemeTextMuted
-                    ),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                )
-
-                NavigationDrawerItem(
-                    label = { Text("Wallpaper", fontWeight = FontWeight.SemiBold) },
-                    selected = currentScreen == AppScreen.WALLPAPER,
-                    onClick = {
-                        viewModel.setScreen(AppScreen.WALLPAPER)
-                        coroutineScope.launch { drawerState.close() }
-                    },
-                    icon = { Icon(Icons.Default.Wallpaper, contentDescription = "Wallpaper") },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = ThemeDrawerItemSelected,
-                        selectedTextColor = ThemeTextPrimary,
-                        selectedIconColor = ThemeAccentBlue,
-                        unselectedTextColor = ThemeTextSecondary,
-                        unselectedIconColor = ThemeTextMuted
-                    ),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                )
-
-                NavigationDrawerItem(
-                    label = { Text("Settings", fontWeight = FontWeight.SemiBold) },
-                    selected = currentScreen == AppScreen.SETTINGS,
-                    onClick = {
-                        viewModel.setScreen(AppScreen.SETTINGS)
-                        coroutineScope.launch { drawerState.close() }
-                    },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = ThemeDrawerItemSelected,
-                        selectedTextColor = ThemeTextPrimary,
-                        selectedIconColor = ThemeAccentBlue,
-                        unselectedTextColor = ThemeTextSecondary,
-                        unselectedIconColor = ThemeTextMuted
-                    ),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                )
-
-                Spacer(modifier = Modifier.weight(1f))
-                HorizontalDivider(color = ThemeCardBorder)
-
-                NavigationDrawerItem(
-                    label = { Text("Logout All", fontWeight = FontWeight.Bold, color = ThemeAccentRed) },
-                    selected = false,
-                    onClick = {
-                        coroutineScope.launch { drawerState.close() }
-                        viewModel.showLogoutConfirmation()
-                    },
-                    icon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Logout", tint = ThemeAccentRed) },
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
-        }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        Scaffold(
-            modifier = modifier.fillMaxSize(),
-            containerColor = Color.Transparent,
-            bottomBar = {
-                Column {
-                    HorizontalDivider(color = ThemeTopBarBorder)
-                    androidx.compose.material3.NavigationBar(
-                        containerColor = ThemeBgDark,
-                        tonalElevation = 0.dp
-                    ) {
-                        val tabs = listOf(
-                            Triple(AppScreen.HOME, "Home", Icons.Default.Home),
-                            Triple(AppScreen.PROBLEMS, "Problems", Icons.Default.Code),
-                            Triple(AppScreen.NOTES, "Notes", Icons.AutoMirrored.Filled.MenuBook),
-                            Triple(AppScreen.WIDGETS, "Widgets", Icons.Default.Widgets),
-                            Triple(AppScreen.SETTINGS, "Settings", Icons.Default.Settings)
-                        )
-                        tabs.forEach { (screen, label, icon) ->
-                            NavigationBarItem(
-                                selected = currentScreen == screen,
-                                onClick = { viewModel.setScreen(screen) },
-                                icon = { Icon(icon, contentDescription = label) },
-                                label = { Text(label, fontSize = 11.sp) },
-                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                    selectedIconColor = ThemeTextPrimary,
-                                    selectedTextColor = ThemeTextPrimary,
-                                    indicatorColor = ThemeDrawerItemSelected,
-                                    unselectedIconColor = ThemeTextMuted,
-                                    unselectedTextColor = ThemeTextMuted
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-        ) { innerPadding ->
-            val appWallpaperType by viewModel.appWallpaperType.collectAsState()
-            val appWallpaperPreset by viewModel.appWallpaperPreset.collectAsState()
-            val appWallpaperCustomPath by viewModel.appWallpaperCustomPath.collectAsState()
-            val appWallpaperDim by viewModel.appWallpaperDim.collectAsState()
-            val widgetWallpaperType by viewModel.widgetWallpaperType.collectAsState()
-            val widgetSpecificWallpapers by viewModel.widgetSpecificWallpapers.collectAsState()
-
-            val wallpaperBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
-                initialValue = null,
-                appWallpaperType, appWallpaperPreset, appWallpaperCustomPath
-            ) {
-                value = withContext(Dispatchers.IO) {
-                    WallpaperManager.getAppWallpaperBitmap(context, 1080, 2400)?.asImageBitmap()
-                }
-            }
-
-            val currentWallpaperBitmap = wallpaperBitmap
+        val currentWallpaperBitmap = wallpaperBitmap
+        if (appWallpaperType != "NONE" && currentWallpaperBitmap != null) {
+            Image(
+                bitmap = currentWallpaperBitmap,
+                contentDescription = "App Wallpaper Background",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(bgGradient)
-            ) {
-                if (appWallpaperType != "NONE" && currentWallpaperBitmap != null) {
-                    Image(
-                        bitmap = currentWallpaperBitmap,
-                        contentDescription = "App Wallpaper Background",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = appWallpaperDim))
-                    )
-                }
+                    .background(Color.Black.copy(alpha = appWallpaperDim))
+            )
+        }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                            .padding(start = 4.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Open Navigation Menu",
-                                tint = ThemeTextSecondary
-                            )
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    navigationIcon = {
+                        if (currentScreen == AppScreen.WALLPAPER) {
+                            IconButton(onClick = { viewModel.setScreen(AppScreen.SETTINGS) }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Back to Settings"
+                                )
+                            }
                         }
+                    },
+                    title = {
                         Text(
                             text = when (currentScreen) {
-                                AppScreen.HOME -> "Home"
+                                AppScreen.HOME -> "Dev Life"
                                 AppScreen.PROBLEMS -> "Problems"
                                 AppScreen.NOTES -> "Notes"
                                 AppScreen.WIDGETS -> "Widgets"
-                                AppScreen.WALLPAPER -> "Wallpaper"
+                                AppScreen.WALLPAPER -> "Wallpaper & style"
                                 AppScreen.SETTINGS -> "Settings"
                             },
-                            color = ThemeTextPrimary,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
+                            style = MaterialTheme.typography.titleLarge
                         )
-                        IconButton(
+                    },
+                    actions = {
+                        if (currentScreen != AppScreen.WALLPAPER) {
+                            IconButton(onClick = { viewModel.setScreen(AppScreen.WALLPAPER) }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Palette,
+                                    contentDescription = "Wallpaper & style",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        val busy = isSyncing || (currentScreen == AppScreen.NOTES && isSyncingNotes)
+                        FilledTonalIconButton(
                             onClick = {
                                 if (currentScreen == AppScreen.NOTES) {
                                     viewModel.syncNotesFromGitHub()
@@ -556,205 +276,257 @@ fun MainScreen(
                                     DevActivityWidgetProvider.enqueueImmediateSync(context)
                                 }
                             },
-                            enabled = !isSyncing && !isSyncingNotes
+                            enabled = !busy,
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(38.dp),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         ) {
-                            if (isSyncing || (currentScreen == AppScreen.NOTES && isSyncingNotes)) {
+                            if (busy) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.dp,
-                                    color = ThemeAccentBlue
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             } else {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = "Quick Sync",
-                                    tint = ThemeTextSecondary
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = "Sync",
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
-                    }
-                    HorizontalDivider(color = ThemeTopBarBorder)
-
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                        Crossfade(
-                            targetState = currentScreen,
-                            animationSpec = tween(durationMillis = 180),
-                            label = "screen_transition"
-                        ) { screen ->
-                            when (screen) {
-                                AppScreen.HOME -> HomeScreenContent(
-                                    dashboardData = dashboardData,
-                                    currentTab = currentHomeTab,
-                                    feedLimit = feedLimit,
-                                    onTabSelected = viewModel::setHomeTab,
-                                    onFeedLimitSelected = viewModel::setFeedLimit,
-                                    onNavigateToSettings = { viewModel.setScreen(AppScreen.SETTINGS) },
-                                    modifier = Modifier.fillMaxSize()
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+            },
+            bottomBar = {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = 0.dp
+                ) {
+                    destinations.forEach { dest ->
+                        val isSelected = currentScreen == dest.screen ||
+                            (currentScreen == AppScreen.WALLPAPER && dest.screen == AppScreen.SETTINGS)
+                        NavigationBarItem(
+                            selected = isSelected,
+                            onClick = { viewModel.setScreen(dest.screen) },
+                            icon = {
+                                Icon(
+                                    imageVector = if (isSelected) dest.selectedIcon else dest.unselectedIcon,
+                                    contentDescription = dest.label
                                 )
-
-                                AppScreen.PROBLEMS -> ProblemsScreenContent(
-                                    platform = problemsPlatform,
-                                    subTab = problemsSubTab,
-                                    searchQuery = problemsSearchQuery,
-                                    difficultyFilter = difficultyFilter,
-                                    problems = problemsList,
-                                    isLoadingProblems = isLoadingProblems,
-                                    selectedProblemDetail = selectedProblemDetail,
-                                    activeProblemNoteIndex = activeProblemNoteIndex,
-                                    generalNotes = generalNotesList,
-                                    selectedGeneralNote = selectedGeneralNote,
-                                    backupRepoInput = backupRepoInput,
-                                    isSyncingBackupRepo = isSyncingBackupRepo,
-                                    leetCodeSearchResults = leetCodeSearchResults,
-                                    isSearchingLeetCode = isSearchingLeetCode,
-                                    isAddingProblem = isAddingProblem,
-                                    onPlatformSelected = viewModel::setProblemsPlatform,
-                                    onSubTabSelected = viewModel::setProblemsSubTab,
-                                    onSearchQueryChanged = viewModel::setProblemsSearchQuery,
-                                    onDifficultyFilterSelected = viewModel::setDifficultyFilter,
-                                    onSelectProblem = viewModel::selectProblem,
-                                    onActiveProblemNoteIndexChanged = viewModel::setActiveProblemNoteIndex,
-                                    onDownloadProblemOffline = viewModel::downloadProblemOffline,
-                                    onDeleteProblemOffline = viewModel::deleteProblemOffline,
-                                    onSearchLeetCode = viewModel::searchLeetCode,
-                                    onClearLeetCodeSearch = viewModel::clearLeetCodeSearchResults,
-                                    onAddProblemFromLeetCode = viewModel::addProblemFromLeetCode,
-                                    onAddMultipleProblemsFromLeetCode = viewModel::addMultipleProblemsFromLeetCode,
-                                    onSaveProblemNote = viewModel::saveProblemNote,
-                                    onDeleteProblemNote = viewModel::deleteProblemNote,
-                                    onBackupRepoChanged = viewModel::onBackupRepoInputChanged,
-                                    onSaveBackupRepo = viewModel::saveBackupRepo,
-                                    onSyncFromGitHubBackup = viewModel::syncFromGitHubBackupRepo,
-                                    onSelectGeneralNote = viewModel::selectGeneralNote,
-                                    onSaveGeneralNote = viewModel::saveGeneralNote,
-                                    onDeleteGeneralNote = viewModel::deleteGeneralNote,
-                                    onBulkDeleteProblems = viewModel::deleteMultipleProblemsOffline,
-                                    onBulkDeleteGeneralNotes = viewModel::deleteMultipleGeneralNotes,
-                                    onUploadProblemDocument = viewModel::uploadProblemDocument,
-                                    onUploadGeneralDocument = viewModel::uploadGeneralDocument,
-                                    modifier = Modifier.fillMaxSize()
+                            },
+                            label = {
+                                Text(
+                                    text = dest.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                                 )
-
-                                AppScreen.NOTES -> {
-                                    BackHandler(enabled = openedNoteFile != null || notesCurrentPath.isNotBlank()) {
-                                        if (openedNoteFile != null) {
-                                            viewModel.closeNoteFile()
-                                        } else {
-                                            viewModel.navigateNotesUp()
-                                        }
-                                    }
-                                    NotesScreenContent(
-                                        modifier = Modifier.fillMaxSize(),
-                                        gitHubUsername = gitHubInput,
-                                        notesRepoInput = notesRepoInput,
-                                        notesTokenInput = notesTokenInput,
-                                        currentPath = notesCurrentPath,
-                                        entries = notesEntries,
-                                        searchQuery = notesSearchQuery,
-                                        isSyncing = isSyncingNotes,
-                                        isLoadingFile = isLoadingNoteFile,
-                                        onNotesRepoChanged = viewModel::onNotesRepoInputChanged,
-                                        onNotesTokenChanged = viewModel::onNotesTokenInputChanged,
-                                        onSaveNotesConfig = viewModel::saveNotesRepoConfig,
-                                        onSearchQueryChanged = viewModel::setNotesSearchQuery,
-                                        onNavigateTo = viewModel::navigateNotesTo,
-                                        onNavigateUp = viewModel::navigateNotesUp,
-                                        onSyncNotes = { viewModel.syncNotesFromGitHub() },
-                                        onOpenFile = viewModel::openNoteFile,
-                                        onCreateFolder = viewModel::createNoteFolder,
-                                        onCreateMarkdownNote = viewModel::createMarkdownNote,
-                                        onUploadDocument = viewModel::uploadNoteDocument,
-                                        onDeleteEntry = viewModel::deleteNoteEntry,
-                                        onNavigateToSettings = { viewModel.setScreen(AppScreen.SETTINGS) }
-                                    )
-                                }
-
-                                AppScreen.WIDGETS -> WidgetsScreenContent(
-                                    modifier = Modifier.fillMaxSize(),
-                                    dashboardData = dashboardData,
-                                    selectedInterval = selectedInterval,
-                                    heatmapOrientation = heatmapOrientation,
-                                    widgetWallpaperType = widgetWallpaperType,
-                                    widgetSpecificWallpapers = widgetSpecificWallpapers,
-                                    onIntervalSelected = viewModel::setRefreshInterval,
-                                    onOrientationSelected = viewModel::setHeatmapOrientation,
-                                    onWidgetWallpaperTypeSelected = viewModel::setWidgetWallpaperType,
-                                    onSetWidgetSpecificWallpaper = viewModel::setWidgetWallpaperTypeFor,
-                                    getWidgetSpecificWallpaper = { key ->
-                                        widgetSpecificWallpapers[key.trim().uppercase()] ?: viewModel.getWidgetWallpaperTypeFor(key)
-                                    },
-                                    onSetWidgetElementOffset = viewModel::setWidgetElementOffset,
-                                    getWidgetElementOffset = { key ->
-                                        viewModel.getWidgetElementOffsetX(key) to viewModel.getWidgetElementOffsetY(key)
-                                    },
-                                    onSetWidgetOuterDivSize = viewModel::setWidgetOuterDivSize,
-                                    getWidgetOuterDivSize = viewModel::getWidgetOuterDivSize,
-                                    onSetWidgetInsideDivColor = viewModel::setWidgetInsideDivColor,
-                                    getWidgetInsideDivColor = viewModel::getWidgetInsideDivColor,
-                                    onSetWidgetShowHeading = viewModel::setWidgetShowHeading,
-                                    getWidgetShowHeading = viewModel::getWidgetShowHeading,
-                                    onSetWidgetOrderReversed = viewModel::setWidgetOrderReversed,
-                                    getWidgetOrderReversed = viewModel::getWidgetOrderReversed,
-                                    onPinWidget = { providerClass -> pinWidgetToHomeScreen(context, providerClass) }
-                                )
-
-                                AppScreen.WALLPAPER -> {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .verticalScroll(rememberScrollState()),
-                                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                                    ) {
-                                        WallpaperScreenContent(
-                                            viewModel = viewModel,
-                                            dashboardData = dashboardData,
-                                            heatmapOrientation = heatmapOrientation
-                                        )
-                                    }
-                                }
-
-                                AppScreen.SETTINGS -> SettingsScreenContent(
-                                    dashboardData = dashboardData,
-                                    leetCodeInput = leetCodeInput,
-                                    gitHubInput = gitHubInput,
-                                    tokenInput = tokenInput,
-                                    backupRepoInput = backupRepoInput,
-                                    problemsTokenInput = problemsTokenInput,
-                                    notesRepoInput = notesRepoInput,
-                                    notesTokenInput = notesTokenInput,
-                                    isSyncing = isSyncing,
-                                    isSyncingNotes = isSyncingNotes,
-                                    isVerifyingLc = isVerifyingLc,
-                                    isVerifyingGh = isVerifyingGh,
-                                    isCheckingUpdate = isCheckingUpdate,
-                                    onLeetCodeChanged = viewModel::onLeetCodeInputChanged,
-                                    onGitHubChanged = viewModel::onGitHubInputChanged,
-                                    onTokenChanged = viewModel::onGitHubTokenChanged,
-                                    onBackupRepoChanged = viewModel::onBackupRepoInputChanged,
-                                    onProblemsTokenChanged = viewModel::onProblemsTokenInputChanged,
-                                    onSaveBackupRepo = viewModel::saveBackupRepo,
-                                    onNotesRepoChanged = viewModel::onNotesRepoInputChanged,
-                                    onNotesTokenChanged = viewModel::onNotesTokenInputChanged,
-                                    onSaveNotesConfig = viewModel::saveNotesRepoConfig,
-                                    onSyncNotes = { viewModel.syncNotesFromGitHub() },
-                                    onVerifyLeetCode = viewModel::verifyLeetCode,
-                                    onVerifyGitHub = viewModel::verifyGitHub,
-                                    onSyncAll = {
-                                        viewModel.saveAndSync()
-                                        DevActivityWidgetProvider.enqueueImmediateSync(context)
-                                    },
-                                    onCheckForUpdate = { viewModel.checkForUpdates(manual = true) },
-                                    onOpenWallpaper = { viewModel.setScreen(AppScreen.WALLPAPER) },
-                                    onLogoutAll = viewModel::showLogoutConfirmation,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                        }
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
                     }
                 }
             }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp)
+            ) {
+                Crossfade(
+                    targetState = currentScreen,
+                    animationSpec = tween(durationMillis = 180),
+                    label = "screen_transition"
+                ) { screen ->
+                    when (screen) {
+                        AppScreen.HOME -> HomeScreenContent(
+                            dashboardData = dashboardData,
+                            currentTab = currentHomeTab,
+                            feedLimit = feedLimit,
+                            onTabSelected = viewModel::setHomeTab,
+                            onFeedLimitSelected = viewModel::setFeedLimit,
+                            onNavigateToSettings = { viewModel.setScreen(AppScreen.SETTINGS) },
+                            modifier = Modifier.fillMaxSize()
+                        )
 
-        // Problem Detail Full-Page View
+                        AppScreen.PROBLEMS -> ProblemsScreenContent(
+                            platform = problemsPlatform,
+                            subTab = problemsSubTab,
+                            searchQuery = problemsSearchQuery,
+                            difficultyFilter = difficultyFilter,
+                            problems = problemsList,
+                            isLoadingProblems = isLoadingProblems,
+                            selectedProblemDetail = selectedProblemDetail,
+                            activeProblemNoteIndex = activeProblemNoteIndex,
+                            generalNotes = generalNotesList,
+                            selectedGeneralNote = selectedGeneralNote,
+                            backupRepoInput = backupRepoInput,
+                            isSyncingBackupRepo = isSyncingBackupRepo,
+                            leetCodeSearchResults = leetCodeSearchResults,
+                            isSearchingLeetCode = isSearchingLeetCode,
+                            isAddingProblem = isAddingProblem,
+                            onPlatformSelected = viewModel::setProblemsPlatform,
+                            onSubTabSelected = viewModel::setProblemsSubTab,
+                            onSearchQueryChanged = viewModel::setProblemsSearchQuery,
+                            onDifficultyFilterSelected = viewModel::setDifficultyFilter,
+                            onSelectProblem = viewModel::selectProblem,
+                            onActiveProblemNoteIndexChanged = viewModel::setActiveProblemNoteIndex,
+                            onDownloadProblemOffline = viewModel::downloadProblemOffline,
+                            onDeleteProblemOffline = viewModel::deleteProblemOffline,
+                            onSearchLeetCode = viewModel::searchLeetCode,
+                            onClearLeetCodeSearch = viewModel::clearLeetCodeSearchResults,
+                            onAddProblemFromLeetCode = viewModel::addProblemFromLeetCode,
+                            onAddMultipleProblemsFromLeetCode = viewModel::addMultipleProblemsFromLeetCode,
+                            onSaveProblemNote = viewModel::saveProblemNote,
+                            onDeleteProblemNote = viewModel::deleteProblemNote,
+                            onBackupRepoChanged = viewModel::onBackupRepoInputChanged,
+                            onSaveBackupRepo = viewModel::saveBackupRepo,
+                            onSyncFromGitHubBackup = viewModel::syncFromGitHubBackupRepo,
+                            onSelectGeneralNote = viewModel::selectGeneralNote,
+                            onSaveGeneralNote = viewModel::saveGeneralNote,
+                            onDeleteGeneralNote = viewModel::deleteGeneralNote,
+                            onBulkDeleteProblems = viewModel::deleteMultipleProblemsOffline,
+                            onBulkDeleteGeneralNotes = viewModel::deleteMultipleGeneralNotes,
+                            onUploadProblemDocument = viewModel::uploadProblemDocument,
+                            onUploadGeneralDocument = viewModel::uploadGeneralDocument,
+                            modifier = Modifier.fillMaxSize()
+                        )
+
+                        AppScreen.NOTES -> {
+                            BackHandler(enabled = openedNoteFile != null || notesCurrentPath.isNotBlank()) {
+                                if (openedNoteFile != null) {
+                                    viewModel.closeNoteFile()
+                                } else {
+                                    viewModel.navigateNotesUp()
+                                }
+                            }
+                            NotesScreenContent(
+                                modifier = Modifier.fillMaxSize(),
+                                gitHubUsername = gitHubInput,
+                                notesRepoInput = notesRepoInput,
+                                notesTokenInput = notesTokenInput,
+                                currentPath = notesCurrentPath,
+                                entries = notesEntries,
+                                searchQuery = notesSearchQuery,
+                                isSyncing = isSyncingNotes,
+                                isLoadingFile = isLoadingNoteFile,
+                                onNotesRepoChanged = viewModel::onNotesRepoInputChanged,
+                                onNotesTokenChanged = viewModel::onNotesTokenInputChanged,
+                                onSaveNotesConfig = viewModel::saveNotesRepoConfig,
+                                onSearchQueryChanged = viewModel::setNotesSearchQuery,
+                                onNavigateTo = viewModel::navigateNotesTo,
+                                onNavigateUp = viewModel::navigateNotesUp,
+                                onSyncNotes = { viewModel.syncNotesFromGitHub() },
+                                onOpenFile = viewModel::openNoteFile,
+                                onCreateFolder = viewModel::createNoteFolder,
+                                onCreateMarkdownNote = viewModel::createMarkdownNote,
+                                onUploadDocument = viewModel::uploadNoteDocument,
+                                onDeleteEntry = viewModel::deleteNoteEntry,
+                                onNavigateToSettings = { viewModel.setScreen(AppScreen.SETTINGS) }
+                            )
+                        }
+
+                        AppScreen.WIDGETS -> WidgetsScreenContent(
+                            modifier = Modifier.fillMaxSize(),
+                            dashboardData = dashboardData,
+                            selectedInterval = selectedInterval,
+                            heatmapOrientation = heatmapOrientation,
+                            widgetWallpaperType = widgetWallpaperType,
+                            widgetSpecificWallpapers = widgetSpecificWallpapers,
+                            onIntervalSelected = viewModel::setRefreshInterval,
+                            onOrientationSelected = viewModel::setHeatmapOrientation,
+                            onWidgetWallpaperTypeSelected = viewModel::setWidgetWallpaperType,
+                            onSetWidgetSpecificWallpaper = viewModel::setWidgetWallpaperTypeFor,
+                            getWidgetSpecificWallpaper = { key ->
+                                widgetSpecificWallpapers[key.trim().uppercase()] ?: viewModel.getWidgetWallpaperTypeFor(key)
+                            },
+                            onSetWidgetElementOffset = viewModel::setWidgetElementOffset,
+                            getWidgetElementOffset = { key ->
+                                viewModel.getWidgetElementOffsetX(key) to viewModel.getWidgetElementOffsetY(key)
+                            },
+                            onSetWidgetOuterDivSize = viewModel::setWidgetOuterDivSize,
+                            getWidgetOuterDivSize = viewModel::getWidgetOuterDivSize,
+                            onSetWidgetInsideDivColor = viewModel::setWidgetInsideDivColor,
+                            getWidgetInsideDivColor = viewModel::getWidgetInsideDivColor,
+                            onSetWidgetShowHeading = viewModel::setWidgetShowHeading,
+                            getWidgetShowHeading = viewModel::getWidgetShowHeading,
+                            onSetWidgetOrderReversed = viewModel::setWidgetOrderReversed,
+                            getWidgetOrderReversed = viewModel::getWidgetOrderReversed,
+                            onPinWidget = { providerClass -> pinWidgetToHomeScreen(context, providerClass) }
+                        )
+
+                        AppScreen.WALLPAPER -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                WallpaperScreenContent(
+                                    viewModel = viewModel,
+                                    dashboardData = dashboardData,
+                                    heatmapOrientation = heatmapOrientation
+                                )
+                            }
+                        }
+
+                        AppScreen.SETTINGS -> SettingsScreenContent(
+                            dashboardData = dashboardData,
+                            leetCodeInput = leetCodeInput,
+                            gitHubInput = gitHubInput,
+                            tokenInput = tokenInput,
+                            backupRepoInput = backupRepoInput,
+                            problemsTokenInput = problemsTokenInput,
+                            notesRepoInput = notesRepoInput,
+                            notesTokenInput = notesTokenInput,
+                            isSyncing = isSyncing,
+                            isSyncingNotes = isSyncingNotes,
+                            isVerifyingLc = isVerifyingLc,
+                            isVerifyingGh = isVerifyingGh,
+                            isCheckingUpdate = isCheckingUpdate,
+                            onLeetCodeChanged = viewModel::onLeetCodeInputChanged,
+                            onGitHubChanged = viewModel::onGitHubInputChanged,
+                            onTokenChanged = viewModel::onGitHubTokenChanged,
+                            onBackupRepoChanged = viewModel::onBackupRepoInputChanged,
+                            onProblemsTokenChanged = viewModel::onProblemsTokenInputChanged,
+                            onSaveBackupRepo = viewModel::saveBackupRepo,
+                            onNotesRepoChanged = viewModel::onNotesRepoInputChanged,
+                            onNotesTokenChanged = viewModel::onNotesTokenInputChanged,
+                            onSaveNotesConfig = viewModel::saveNotesRepoConfig,
+                            onSyncNotes = { viewModel.syncNotesFromGitHub() },
+                            onVerifyLeetCode = viewModel::verifyLeetCode,
+                            onVerifyGitHub = viewModel::verifyGitHub,
+                            onSyncAll = {
+                                viewModel.saveAndSync()
+                                DevActivityWidgetProvider.enqueueImmediateSync(context)
+                            },
+                            onCheckForUpdate = { viewModel.checkForUpdates(manual = true) },
+                            onOpenWallpaper = { viewModel.setScreen(AppScreen.WALLPAPER) },
+                            onLogoutAll = viewModel::showLogoutConfirmation,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+            }
+        }
+
+        // Full-page Problem Detail Overlay
         if (currentScreen == AppScreen.PROBLEMS) {
             selectedProblemDetail?.let { problem ->
                 BackHandler(onBack = { viewModel.selectProblem(null) })
@@ -770,16 +542,12 @@ fun MainScreen(
                     onUploadNoteDocument = { filename, bytes -> viewModel.uploadProblemDocument(problem.folderName, filename, bytes) },
                     onSyncFromGit = { viewModel.syncSingleProblemFromGitHub(problem.folderName, silent = true) },
                     isSyncingFromGit = isSyncingBackupRepo,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(ThemeBgDark)
-                        .statusBarsPadding()
-                        .navigationBarsPadding()
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
 
-        // Notes Full-Page Reader & Editor (True edge-to-edge full screen, zero window border)
+        // Full-page Notes Reader & Editor Overlay
         if (currentScreen == AppScreen.NOTES) {
             openedNoteFile?.let { file ->
                 BackHandler(onBack = { viewModel.closeNoteFile() })
@@ -795,67 +563,47 @@ fun MainScreen(
             }
         }
 
-        // Centered Modal Dialog for Alerts, Confirmations, and Save Notifications (Rendered ON TOP of detail views)
+        // Material 3 Status Dialog
         syncMessage?.let { msg ->
             val isError = msg.contains("fail", ignoreCase = true) || msg.contains("error", ignoreCase = true)
             AlertDialog(
                 onDismissRequest = viewModel::dismissMessage,
-                containerColor = ThemeCardBgElevated,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp)),
+                shape = RoundedCornerShape(28.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                icon = {
+                    Icon(
+                        imageVector = if (isError) Icons.Rounded.ErrorOutline else Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = if (isError) MaterialTheme.colorScheme.error else GoogleGreen,
+                        modifier = Modifier.size(28.dp)
+                    )
+                },
                 title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(if (isError) ThemeAccentRed.copy(alpha = 0.2f) else ThemeAccentGreen.copy(alpha = 0.2f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (isError) Icons.Default.Close else Icons.Default.Check,
-                                contentDescription = null,
-                                tint = if (isError) ThemeAccentRed else ThemeAccentGreen,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                        Text(
-                            text = if (isError) "Notice" else "Success",
-                            color = ThemeTextPrimary,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Text(
+                        text = if (isError) "Action needed" else "Done",
+                        style = MaterialTheme.typography.headlineSmall
+                    )
                 },
                 text = {
                     Text(
                         text = msg,
-                        color = ThemeTextSecondary,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 confirmButton = {
                     Button(
                         onClick = viewModel::dismissMessage,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isError) ThemeAccentRed else ThemeAccentGreen,
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = CircleShape
                     ) {
-                        Text("OK", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Got it")
                     }
                 }
             )
         }
-            }
-        }
     }
 
-    // App Update Dialog with Markdown / What's New Catcher
+    // Material 3 Update Dialog
     if (showUpdateDialog && updateInfo != null) {
         val info = updateInfo!!
         val sections = remember(info.releaseNotes) {
@@ -868,37 +616,27 @@ fun MainScreen(
         }
         AlertDialog(
             onDismissRequest = viewModel::dismissUpdateDialog,
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.SystemUpdate,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
+            },
             title = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(ThemePillBg)
-                            .border(1.dp, ThemeCardBorder, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SystemUpdate,
-                            contentDescription = "Update",
-                            tint = ThemeTextPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = "Update Available",
-                            style = BalancedHeading.copy(fontSize = 16.sp),
-                            color = ThemeTextPrimary
-                        )
-                        Text(
-                            text = "Version ${info.latestVersion}",
-                            style = BalancedParagraph.copy(fontSize = 12.sp, color = ThemeTextSecondary)
-                        )
-                    }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "Update available",
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    Text(
+                        text = "Version ${info.latestVersion}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             },
             text = {
@@ -907,50 +645,38 @@ fun MainScreen(
                         .fillMaxWidth()
                         .heightIn(max = 260.dp)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (info.releaseName.isNotBlank() && info.releaseName != info.latestVersion) {
                         Text(
                             text = info.releaseName,
-                            style = BalancedParagraph.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                color = ThemeTextPrimary,
-                                fontSize = 13.sp
-                            )
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-
                     sections.forEach { section ->
                         Text(
                             text = section.title,
-                            style = BalancedParagraph.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                color = ThemeTextSecondary,
-                                fontSize = 12.sp
-                            )
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
                         )
                         section.items.forEach { item ->
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 4.dp, top = 2.dp, bottom = 2.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .padding(top = 6.dp)
-                                        .size(4.dp)
+                                        .padding(top = 7.dp)
+                                        .size(5.dp)
                                         .clip(CircleShape)
-                                        .background(ThemeTextSecondary)
+                                        .background(MaterialTheme.colorScheme.onSurfaceVariant)
                                 )
                                 Text(
                                     text = item,
-                                    style = BalancedParagraph.copy(
-                                        color = ThemeTextPrimary.copy(alpha = 0.9f),
-                                        fontSize = 12.sp,
-                                        lineHeight = 17.sp
-                                    )
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -962,121 +688,70 @@ fun MainScreen(
                     onClick = {
                         val targetUrl = info.downloadUrl.ifBlank { info.releaseHtmlUrl }
                         if (targetUrl.isNotBlank()) {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
                             context.startActivity(intent)
                         }
                         viewModel.dismissUpdateDialog()
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ThemeTextPrimary,
-                        contentColor = ThemeBgDark
-                    ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = CircleShape
                 ) {
-                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Download APK", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Download")
                 }
             },
             dismissButton = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = viewModel::ignoreCurrentUpdate) {
-                        Text("Never ask again", color = ThemeTextMuted, fontSize = 11.sp)
+                        Text("Skip version")
                     }
                     TextButton(onClick = viewModel::dismissUpdateDialog) {
-                        Text("Later", color = ThemeTextSecondary, fontSize = 12.sp)
+                        Text("Later")
                     }
                 }
-            },
-            containerColor = ThemeCardBg,
-            shape = RoundedCornerShape(14.dp)
+            }
         )
     }
 
-    // Logout Confirmation Dialog
+    // Material 3 Logout Confirmation Dialog
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = viewModel::dismissLogoutConfirmation,
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = {
                 Text(
-                    text = "Logout from All Accounts?",
-                    fontWeight = FontWeight.Bold,
-                    color = ThemeTextPrimary
+                    text = "Sign out of all accounts?",
+                    style = MaterialTheme.typography.headlineSmall
                 )
             },
             text = {
                 Text(
-                    text = "This will clear your saved LeetCode and GitHub usernames, private access token, and all cached widget telemetry.",
-                    color = ThemeTextSecondary,
-                    fontSize = 13.sp,
-                    style = BalancedParagraph
+                    text = "This clears saved LeetCode and GitHub usernames, access tokens, and cached widget telemetry on this device.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
                 Button(
                     onClick = viewModel::confirmLogout,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ThemeAccentRed.copy(alpha = 0.2f),
-                        contentColor = ThemeAccentRed
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
                     ),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, ThemeCardBorder)
+                    shape = CircleShape
                 ) {
-                    Text("Logout All", fontWeight = FontWeight.SemiBold)
+                    Text("Sign out")
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissLogoutConfirmation) {
-                    Text("Cancel", color = ThemeTextSecondary)
+                    Text("Cancel")
                 }
-            },
-            containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(14.dp)
+            }
         )
-    }
-}
-
-
-// =========================================================================
-// SHARED UTILITY COMPONENTS & HELPERS
-// =========================================================================
-
-@Composable
-private fun MiniAccountChip(
-    name: String,
-    status: AccountStatus,
-    color: Color
-) {
-    val isConnected = status == AccountStatus.CONNECTED
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(ThemeInnerBoxBg)
-            .border(
-                1.dp,
-                ThemeInnerBoxBorder,
-                RoundedCornerShape(8.dp)
-            )
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(if (isConnected) color else ThemeTextMuted)
-            )
-            Text(
-                text = name,
-                color = if (isConnected) ThemeTextPrimary else ThemeTextMuted,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
     }
 }
 
@@ -1089,37 +764,12 @@ internal fun AccountStatusBadge(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val (dotColor, text) = when {
-        isVerifying -> Pair(ThemeAccentBlue, "Verifying...")
-        status == AccountStatus.CONNECTED -> Pair(ThemeAccentGreen, connectedText)
-        status == AccountStatus.FAILED -> Pair(ThemeAccentRed, failedText)
-        else -> Pair(ThemeTextMuted, "Not Linked")
-    }
-
-    Row(
+    GoogleStatusPill(
+        status = status,
+        isVerifying = isVerifying,
+        connectedText = connectedText,
+        failedText = failedText,
+        onClick = onClick,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(ThemeInnerBoxBg)
-            .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(dotColor)
-        )
-        Text(
-            text = text,
-            color = ThemeTextSecondary,
-            fontSize = 11.5.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            softWrap = false
-        )
-    }
+    )
 }
-
