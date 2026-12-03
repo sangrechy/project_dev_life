@@ -12,11 +12,8 @@ import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
@@ -31,53 +28,58 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.filled.NoteAdd
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.UploadFile
-import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.UploadFile
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -101,7 +103,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -110,20 +111,19 @@ import androidx.core.content.FileProvider
 import com.sangrechy.devwidgets.data.model.NoteFileType
 import com.sangrechy.devwidgets.data.model.NoteTreeEntry
 import com.sangrechy.devwidgets.data.model.OpenedNoteFile
-import com.sangrechy.devwidgets.ui.theme.ThemeAccentAmber
-import com.sangrechy.devwidgets.ui.theme.ThemeAccentBlue
-import com.sangrechy.devwidgets.ui.theme.ThemeAccentGreen
-import com.sangrechy.devwidgets.ui.theme.ThemeAccentRed
-import com.sangrechy.devwidgets.ui.theme.ThemeBgDark
-import com.sangrechy.devwidgets.ui.theme.ThemeCardBg
-import com.sangrechy.devwidgets.ui.theme.ThemeCardBgElevated
-import com.sangrechy.devwidgets.ui.theme.ThemeCardBorder
-import com.sangrechy.devwidgets.ui.theme.ThemeInnerBoxBg
-import com.sangrechy.devwidgets.ui.theme.ThemeInnerBoxBorder
-import com.sangrechy.devwidgets.ui.theme.ThemeTextFieldBg
-import com.sangrechy.devwidgets.ui.theme.ThemeTextMuted
-import com.sangrechy.devwidgets.ui.theme.ThemeTextPrimary
-import com.sangrechy.devwidgets.ui.theme.ThemeTextSecondary
+import com.sangrechy.devwidgets.ui.component.GoogleCard
+import com.sangrechy.devwidgets.ui.component.GoogleSearchBar
+import com.sangrechy.devwidgets.ui.component.GoogleSectionHeader
+import com.sangrechy.devwidgets.ui.component.googleGroupedShape
+import com.sangrechy.devwidgets.ui.component.googleOutlinedTextFieldColors
+import com.sangrechy.devwidgets.ui.theme.GoogleGreen
+import com.sangrechy.devwidgets.ui.theme.GoogleGreenContainer
+import com.sangrechy.devwidgets.ui.theme.GoogleOnGreenContainer
+import com.sangrechy.devwidgets.ui.theme.GoogleOnRedContainer
+import com.sangrechy.devwidgets.ui.theme.GoogleOnYellowContainer
+import com.sangrechy.devwidgets.ui.theme.GoogleRedContainer
+import com.sangrechy.devwidgets.ui.theme.GoogleYellow
+import com.sangrechy.devwidgets.ui.theme.GoogleYellowContainer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -132,17 +132,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
-private val FlashcardAccents = listOf(
-    ThemeAccentBlue,
-    ThemeAccentGreen,
-    ThemeAccentAmber,
-    Color(0xFFC084FC),
-    Color(0xFF38BDF8),
-    Color(0xFFFB7185)
-)
-
-private val ReaderBgDark = Color(0xFF0B0E14)
-private val ReaderBarBg = Color(0xFF121720)
+private data class TonalPair(val container: Color, val content: Color)
 
 @Composable
 fun NotesScreenContent(
@@ -201,7 +191,7 @@ fun NotesScreenContent(
 
     val folders = remember(entries) { entries.filter { it.isFolder } }
     val files = remember(entries) { entries.filter { !it.isFolder } }
-    val isRootFlashcardMode = currentPath.isBlank() && searchQuery.isBlank()
+    val isRootGridMode = currentPath.isBlank() && searchQuery.isBlank()
     val folderPairs = remember(folders) { folders.chunked(2) }
     val repoDisplay = remember(gitHubUsername, notesRepoInput) {
         val repo = notesRepoInput.trim()
@@ -213,270 +203,155 @@ fun NotesScreenContent(
         }
     }
 
+    val subjectPalettes = listOf(
+        TonalPair(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer),
+        TonalPair(GoogleGreenContainer, GoogleOnGreenContainer),
+        TonalPair(GoogleYellowContainer, GoogleOnYellowContainer),
+        TonalPair(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer),
+        TonalPair(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+    )
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 28.dp)
+        contentPadding = PaddingValues(top = 4.dp, bottom = 28.dp)
     ) {
-        // 1. Header Card
-        item(key = "notes_header") {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(ThemeCardBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-                    .padding(14.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item(key = "notes_search_bar") {
+            GoogleSearchBar(
+                query = searchQuery,
+                onQueryChange = onSearchQueryChanged,
+                placeholder = "Search in Notes",
+                trailingActions = {
+                    IconButton(onClick = { showConfigPanel = !showConfigPanel }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = "Repository settings",
+                            tint = if (showConfigPanel) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onSyncNotes, enabled = !isSyncing) {
+                        if (isSyncing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = "Sync Notes",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        if (showConfigPanel || (notesRepoInput.isBlank() && entries.isEmpty())) {
+            item(key = "notes_repo_config_card") {
+                GoogleCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Notes repository",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = "Syncs folders and files under res/",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (gitHubUsername.isBlank()) {
+                            TextButton(onClick = onNavigateToSettings) {
+                                Text("Set username")
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = notesRepoInput,
+                        onValueChange = onNotesRepoChanged,
+                        label = { Text("Repository name") },
+                        placeholder = { Text("notes or username/notes") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = googleOutlinedTextFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = notesTokenInput,
+                        onValueChange = onNotesTokenChanged,
+                        label = { Text("Personal access token (optional)") },
+                        placeholder = { Text("ghp_...") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = googleOutlinedTextFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                onSaveNotesConfig()
+                                onSyncNotes()
+                                showConfigPanel = false
+                            },
+                            shape = CircleShape,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(ThemeAccentBlue.copy(alpha = 0.16f))
-                                    .border(1.dp, ThemeAccentBlue.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                    contentDescription = "Notes",
-                                    tint = ThemeAccentBlue,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Notes Vault",
-                                    color = ThemeTextPrimary,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "$repoDisplay  •  res/",
-                                    color = ThemeTextSecondary,
-                                    fontSize = 11.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+                            Text("Save & sync")
                         }
-
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        OutlinedButton(
+                            onClick = onNavigateToSettings,
+                            shape = CircleShape
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(ThemeInnerBoxBg)
-                                    .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(10.dp))
-                                    .clickable { showConfigPanel = !showConfigPanel },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Settings,
-                                    contentDescription = "Notes Repo Settings",
-                                    tint = if (showConfigPanel) ThemeAccentBlue else ThemeTextSecondary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .height(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(ThemeAccentBlue.copy(alpha = 0.2f))
-                                    .border(1.dp, ThemeAccentBlue.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
-                                    .clickable(enabled = !isSyncing) { onSyncNotes() }
-                                    .padding(horizontal = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    if (isSyncing) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(14.dp),
-                                            strokeWidth = 2.dp,
-                                            color = ThemeAccentBlue
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Default.Refresh,
-                                            contentDescription = "Sync",
-                                            tint = ThemeAccentBlue,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                    }
-                                    Text(
-                                        text = if (isSyncing) "Syncing" else "Sync",
-                                        color = ThemeAccentBlue,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (showConfigPanel || (notesRepoInput.isBlank() && entries.isEmpty())) {
-                        HorizontalDivider(color = ThemeCardBorder)
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Notes Repository (reads res/ folder)",
-                                    color = ThemeTextPrimary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                if (gitHubUsername.isBlank()) {
-                                    Text(
-                                        text = "Set Username →",
-                                        color = ThemeAccentAmber,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.clickable { onNavigateToSettings() }
-                                    )
-                                }
-                            }
-
-                            OutlinedTextField(
-                                value = notesRepoInput,
-                                onValueChange = onNotesRepoChanged,
-                                label = { Text("Notes Repo Name", color = ThemeTextSecondary, fontSize = 12.sp) },
-                                placeholder = { Text("e.g. notes or username/notes", color = ThemeTextMuted) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = notesTextFieldColors()
-                            )
-
-                            OutlinedTextField(
-                                value = notesTokenInput,
-                                onValueChange = onNotesTokenChanged,
-                                label = { Text("Notes GitHub Token (PAT)", color = ThemeTextSecondary, fontSize = 12.sp) },
-                                placeholder = { Text("ghp_... (for private repo & push edits)", color = ThemeTextMuted) },
-                                singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = notesTextFieldColors()
-                            )
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Button(
-                                    onClick = {
-                                        onSaveNotesConfig()
-                                        onSyncNotes()
-                                        showConfigPanel = false
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = ThemeTextPrimary,
-                                        contentColor = ThemeBgDark
-                                    ),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text("Save & Sync", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                }
-                                OutlinedButton(
-                                    onClick = onNavigateToSettings,
-                                    border = BorderStroke(1.dp, ThemeCardBorder),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text("All Settings", color = ThemeTextSecondary, fontSize = 12.sp)
-                                }
-                            }
+                            Text("Settings")
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(12.dp))
             }
         }
 
-        // 2. Search & Quick Actions
-        item(key = "notes_actions") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = onSearchQueryChanged,
-                    placeholder = { Text("Search subjects, notes, PDFs, docs...", color = ThemeTextMuted, fontSize = 13.sp) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
-                            tint = ThemeTextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { onSearchQueryChanged("") }) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Clear search",
-                                    tint = ThemeTextSecondary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = notesTextFieldColors()
+        item(key = "notes_quick_actions") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                NotesQuickActionTile(
+                    icon = Icons.Outlined.CreateNewFolder,
+                    label = if (currentPath.isBlank()) "Subject" else "Folder",
+                    onClick = { showCreateFolderDialog = true },
+                    modifier = Modifier.weight(1f)
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    NotesActionChip(
-                        icon = Icons.Default.CreateNewFolder,
-                        label = if (currentPath.isBlank()) "+ Subject" else "+ Folder",
-                        accent = ThemeAccentAmber,
-                        onClick = { showCreateFolderDialog = true },
-                        modifier = Modifier.weight(1f)
-                    )
-                    NotesActionChip(
-                        icon = Icons.AutoMirrored.Filled.NoteAdd,
-                        label = "+ Note",
-                        accent = ThemeAccentGreen,
-                        onClick = { showCreateNoteDialog = true },
-                        modifier = Modifier.weight(1f)
-                    )
-                    NotesActionChip(
-                        icon = Icons.Default.UploadFile,
-                        label = "Upload",
-                        accent = ThemeAccentBlue,
-                        onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                NotesQuickActionTile(
+                    icon = Icons.AutoMirrored.Outlined.NoteAdd,
+                    label = "Note",
+                    onClick = { showCreateNoteDialog = true },
+                    modifier = Modifier.weight(1f)
+                )
+                NotesQuickActionTile(
+                    icon = Icons.Outlined.UploadFile,
+                    label = "Upload",
+                    onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                    modifier = Modifier.weight(1f)
+                )
             }
+            Spacer(modifier = Modifier.height(14.dp))
         }
 
-        // 3. Breadcrumb Bar
         if (currentPath.isNotBlank()) {
             item(key = "notes_breadcrumbs") {
                 NotesBreadcrumbBar(
@@ -484,35 +359,29 @@ fun NotesScreenContent(
                     onNavigateUp = onNavigateUp,
                     onNavigateTo = onNavigateTo
                 )
+                Spacer(modifier = Modifier.height(12.dp))
             }
         }
 
         if (isLoadingFile) {
-            item(key = "notes_loading_file") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(ThemeCardBg)
-                        .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = ThemeAccentBlue
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text("Opening file...", color = ThemeTextSecondary, fontSize = 12.sp)
+            item(key = "notes_opening_banner") {
+                GoogleCard(contentPadding = PaddingValues(14.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text("Opening file...", style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
+                Spacer(modifier = Modifier.height(12.dp))
             }
         }
 
-        // 4. Entries: Empty / Subject Flashcards / Hierarchical List
         if (entries.isEmpty()) {
-            item(key = "notes_empty") {
+            item(key = "notes_empty_state") {
                 EmptyNotesCard(
                     currentPath = currentPath,
                     isSearching = searchQuery.isNotBlank(),
@@ -521,29 +390,14 @@ fun NotesScreenContent(
                     onCreateNote = { showCreateNoteDialog = true }
                 )
             }
-        } else if (isRootFlashcardMode) {
+        } else if (isRootGridMode) {
             if (folders.isNotEmpty()) {
-                item(key = "subjects_label") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "SUBJECTS IN RES/",
-                            color = ThemeTextSecondary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                        Text(
-                            text = "${folders.size} ${if (folders.size == 1) "subject" else "subjects"}",
-                            color = ThemeTextMuted,
-                            fontSize = 11.sp
-                        )
-                    }
+                item(key = "subjects_header") {
+                    GoogleSectionHeader(
+                        title = "Subjects",
+                        trailingText = "${folders.size} in res/"
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
                 items(
@@ -556,10 +410,10 @@ fun NotesScreenContent(
                     ) {
                         pair.forEachIndexed { colIdx, folder ->
                             val globalIdx = folders.indexOf(folder).coerceAtLeast(colIdx)
-                            val accent = FlashcardAccents[globalIdx % FlashcardAccents.size]
-                            SubjectFlashcard(
+                            val palette = subjectPalettes[globalIdx % subjectPalettes.size]
+                            SubjectFolderCard(
                                 entry = folder,
-                                accent = accent,
+                                palette = palette,
                                 onClick = { onNavigateTo(folder.relativePath) },
                                 onDelete = { entryPendingDelete = folder },
                                 modifier = Modifier.weight(1f)
@@ -569,92 +423,100 @@ fun NotesScreenContent(
                             Spacer(modifier = Modifier.weight(1f))
                         }
                     }
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
             }
 
             if (files.isNotEmpty()) {
-                item(key = "root_files_label") {
-                    Text(
-                        text = "FILES IN RES/",
-                        color = ThemeTextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                        modifier = Modifier.padding(top = 4.dp, start = 2.dp)
+                item(key = "root_files_header") {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    GoogleSectionHeader(
+                        title = "Files",
+                        trailingText = "${files.size} items"
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                items(items = files, key = { it.relativePath }) { fileEntry ->
-                    NoteTreeEntryRow(
-                        entry = fileEntry,
-                        showParentPath = false,
-                        onClick = { onOpenFile(fileEntry) },
-                        onDelete = { entryPendingDelete = fileEntry }
-                    )
+                itemsIndexed(
+                    items = files,
+                    key = { _, item -> item.relativePath }
+                ) { index, fileEntry ->
+                    Column {
+                        NoteTreeGroupedRow(
+                            entry = fileEntry,
+                            shape = googleGroupedShape(index = index, count = files.size),
+                            showParentPath = false,
+                            onClick = { onOpenFile(fileEntry) },
+                            onDelete = { entryPendingDelete = fileEntry }
+                        )
+                        if (index < files.lastIndex) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                        }
+                    }
                 }
             }
         } else {
-            item(key = "section_count_label") {
-                val label = if (searchQuery.isNotBlank()) {
-                    "SEARCH RESULTS (${entries.size})"
-                } else {
-                    val folderName = currentPath.substringAfterLast('/')
-                    "${folderName.uppercase(Locale.US)}  •  ${entries.size} ITEMS"
-                }
-                Text(
-                    text = label,
-                    color = ThemeTextSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                    modifier = Modifier.padding(horizontal = 2.dp)
+            item(key = "folder_items_header") {
+                GoogleSectionHeader(
+                    title = if (searchQuery.isNotBlank()) "Search results"
+                    else currentPath.substringAfterLast('/'),
+                    trailingText = "${entries.size} items"
                 )
+                Spacer(modifier = Modifier.height(8.dp))
             }
 
-            items(items = entries, key = { it.relativePath }) { entry ->
-                NoteTreeEntryRow(
-                    entry = entry,
-                    showParentPath = searchQuery.isNotBlank(),
-                    onClick = {
-                        if (entry.isFolder) onNavigateTo(entry.relativePath)
-                        else onOpenFile(entry)
-                    },
-                    onDelete = { entryPendingDelete = entry }
-                )
+            itemsIndexed(
+                items = entries,
+                key = { _, item -> item.relativePath }
+            ) { index, entry ->
+                Column {
+                    NoteTreeGroupedRow(
+                        entry = entry,
+                        shape = googleGroupedShape(index = index, count = entries.size),
+                        showParentPath = searchQuery.isNotBlank(),
+                        onClick = {
+                            if (entry.isFolder) onNavigateTo(entry.relativePath)
+                            else onOpenFile(entry)
+                        },
+                        onDelete = { entryPendingDelete = entry }
+                    )
+                    if (index < entries.lastIndex) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                    }
+                }
             }
         }
     }
 
-    // Create Folder Dialog
     if (showCreateFolderDialog) {
         var folderName by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showCreateFolderDialog = false },
-            containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = {
                 Text(
-                    text = if (currentPath.isBlank()) "New Subject Folder" else "New Folder",
-                    color = ThemeTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    text = if (currentPath.isBlank()) "New subject" else "New folder",
+                    style = MaterialTheme.typography.headlineSmall
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = if (currentPath.isBlank()) "Creates a subject folder inside res/" else "Creates a subfolder inside res/$currentPath/",
-                        color = ThemeTextSecondary,
-                        fontSize = 12.sp
+                        text = if (currentPath.isBlank()) "Created inside res/"
+                        else "Created inside res/$currentPath/",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         value = folderName,
                         onValueChange = { folderName = it },
-                        label = { Text("Folder name", color = ThemeTextSecondary) },
-                        placeholder = { Text("e.g. CS Fundamentals", color = ThemeTextMuted) },
+                        label = { Text("Folder name") },
+                        placeholder = { Text("CS Fundamentals") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = notesTextFieldColors()
+                        shape = RoundedCornerShape(12.dp),
+                        colors = googleOutlinedTextFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
@@ -666,50 +528,42 @@ fun NotesScreenContent(
                             showCreateFolderDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ThemeAccentAmber, contentColor = Color.Black),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = CircleShape
                 ) {
-                    Text("Create", fontWeight = FontWeight.Bold)
+                    Text("Create")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCreateFolderDialog = false }) {
-                    Text("Cancel", color = ThemeTextSecondary)
+                    Text("Cancel")
                 }
             }
         )
     }
 
-    // Create Markdown Note Dialog
     if (showCreateNoteDialog) {
         var noteTitle by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showCreateNoteDialog = false },
-            containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(14.dp),
-            title = {
-                Text(
-                    text = "New Markdown Note",
-                    color = ThemeTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
-            },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = { Text("New Markdown note", style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Saved in res/${if (currentPath.isBlank()) "" else "$currentPath/"} (syncs to GitHub if token is set)",
-                        color = ThemeTextSecondary,
-                        fontSize = 12.sp
+                        text = "Saved in res/${if (currentPath.isBlank()) "" else "$currentPath/"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         value = noteTitle,
                         onValueChange = { noteTitle = it },
-                        label = { Text("Note filename", color = ThemeTextSecondary) },
-                        placeholder = { Text("e.g. Operating_Systems.md", color = ThemeTextMuted) },
+                        label = { Text("File name") },
+                        placeholder = { Text("Operating_Systems.md") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = notesTextFieldColors()
+                        shape = RoundedCornerShape(12.dp),
+                        colors = googleOutlinedTextFieldColors(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
@@ -724,39 +578,35 @@ fun NotesScreenContent(
                             showCreateNoteDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ThemeAccentGreen, contentColor = Color.Black),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = CircleShape
                 ) {
-                    Text("Create & Open", fontWeight = FontWeight.Bold)
+                    Text("Create & open")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCreateNoteDialog = false }) {
-                    Text("Cancel", color = ThemeTextSecondary)
+                    Text("Cancel")
                 }
             }
         )
     }
 
-    // Delete Confirmation Dialog
     entryPendingDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { entryPendingDelete = null },
-            containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = {
                 Text(
-                    text = "Delete ${if (target.isFolder) "Folder" else "File"}?",
-                    color = ThemeTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    text = "Delete ${if (target.isFolder) "folder" else "file"}?",
+                    style = MaterialTheme.typography.headlineSmall
                 )
             },
             text = {
                 Text(
-                    text = "Delete \"${target.name}\" from offline cache${if (notesTokenInput.isNotBlank()) " and GitHub repo" else ""}?",
-                    color = ThemeTextSecondary,
-                    fontSize = 13.sp
+                    text = "Delete \"${target.name}\" from offline cache${if (notesTokenInput.isNotBlank()) " and GitHub repository" else ""}?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -765,25 +615,29 @@ fun NotesScreenContent(
                         onDeleteEntry(target)
                         entryPendingDelete = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ThemeAccentRed, contentColor = Color.White),
-                    shape = RoundedCornerShape(10.dp)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    shape = CircleShape
                 ) {
-                    Text("Delete", fontWeight = FontWeight.Bold)
+                    Text("Delete")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { entryPendingDelete = null }) {
-                    Text("Cancel", color = ThemeTextSecondary)
+                    Text("Cancel")
                 }
             }
         )
     }
 }
 
-// =========================================================================
-// TRUE FULL-PAGE NOTE FILE VIEWER & EDITOR (EDGE-TO-EDGE)
-// =========================================================================
+// =============================================================================
+// Full-Page Material 3 Reader & Editor Overlay
+// =============================================================================
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteFileViewerOverlay(
     openedFile: OpenedNoteFile,
@@ -806,158 +660,121 @@ fun NoteFileViewerOverlay(
     }
     val hasUnsavedChanges = isEditable && draftContent != openedFile.textContent
 
-    Column(
+    Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .background(ReaderBgDark)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
-    ) {
-        // Full-Width Clean Reader Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ReaderBarBg)
-                .padding(horizontal = 8.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = ThemeTextPrimary
+            .imePadding(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Column {
+                TopAppBar(
+                    navigationIcon = {
+                        IconButton(onClick = onClose) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = "Back"
+                            )
+                        }
+                    },
+                    title = {
+                        Column {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = entry.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                if (hasUnsavedChanges) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(GoogleYellow)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "res/${entry.relativePath}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    },
+                    actions = {
+                        if (isEditable) {
+                            FilledTonalIconButton(
+                                onClick = { isEditMode = !isEditMode },
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isEditMode) Icons.Outlined.Visibility else Icons.Outlined.Edit,
+                                    contentDescription = if (isEditMode) "Preview" else "Edit",
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Button(
+                                onClick = { onSaveText(draftContent) },
+                                enabled = !isSaving && (hasUnsavedChanges || isEditMode),
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(end = 8.dp)
+                            ) {
+                                if (isSaving) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(15.dp),
+                                        strokeWidth = 2.dp,
+                                        color = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                } else {
+                                    Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Save")
+                            }
+                        } else {
+                            FilledTonalButton(
+                                onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(end = 8.dp)
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Open")
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    )
                 )
-            }
 
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = entry.name,
-                        color = ThemeTextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                if (entry.fileType == NoteFileType.MARKDOWN && isEditMode) {
+                    MarkdownFormatToolbar(
+                        onInsert = { snippet ->
+                            draftContent = if (draftContent.isEmpty() || draftContent.endsWith("\n")) {
+                                draftContent + snippet
+                            } else {
+                                "$draftContent\n$snippet"
+                            }
+                        }
                     )
-                    if (hasUnsavedChanges) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(ThemeAccentAmber)
-                        )
-                    }
-                }
-                Text(
-                    text = "res/${entry.relativePath}",
-                    color = ThemeTextSecondary,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            if (isEditable) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(ThemeInnerBoxBg)
-                        .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(10.dp))
-                        .clickable { isEditMode = !isEditMode }
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isEditMode) Icons.Default.Visibility else Icons.Default.Edit,
-                        contentDescription = if (isEditMode) "Read" else "Edit",
-                        tint = ThemeAccentBlue,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Text(
-                        text = if (isEditMode) "Read" else "Edit",
-                        color = ThemeTextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                Button(
-                    onClick = { onSaveText(draftContent) },
-                    enabled = !isSaving && (hasUnsavedChanges || isEditMode),
-                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (hasUnsavedChanges) ThemeAccentGreen else ThemeCardBgElevated,
-                        contentColor = if (hasUnsavedChanges) Color.Black else ThemeTextSecondary
-                    ),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.height(35.dp)
-                ) {
-                    if (isSaving) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                            color = Color.Black
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.Save,
-                            contentDescription = "Save",
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Save", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-            } else {
-                Button(
-                    onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
-                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ThemeAccentBlue,
-                        contentColor = Color.Black
-                    ),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.height(35.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = "Open Externally",
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Open", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
-
-        HorizontalDivider(color = ThemeCardBorder)
-
-        // Markdown Quick-Formatting Toolbar (only in Edit mode for .md)
-        if (entry.fileType == NoteFileType.MARKDOWN && isEditMode) {
-            MarkdownFormatToolbar(
-                onInsert = { snippet ->
-                    draftContent = if (draftContent.isEmpty() || draftContent.endsWith("\n")) {
-                        draftContent + snippet
-                    } else {
-                        "$draftContent\n$snippet"
-                    }
-                }
-            )
-            HorizontalDivider(color = ThemeCardBorder)
-        }
-
-        // Full-Page Body
+    ) { innerPadding ->
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
             when (entry.fileType) {
                 NoteFileType.MARKDOWN -> {
@@ -965,7 +782,7 @@ fun NoteFileViewerOverlay(
                         FullPageCodeEditor(
                             text = draftContent,
                             onTextChange = { draftContent = it },
-                            placeholder = "Write GitHub-flavored Markdown (supports tables, checklists, code blocks, and images)...",
+                            placeholder = "Write GitHub-flavored Markdown (headings, tables, checklists, code blocks, images)...",
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
@@ -984,7 +801,7 @@ fun NoteFileViewerOverlay(
                         FullPageCodeEditor(
                             text = draftContent,
                             onTextChange = { draftContent = it },
-                            placeholder = "Write code or text...",
+                            placeholder = "Write code or plain text...",
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
@@ -1031,30 +848,24 @@ fun NoteFileViewerOverlay(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.InsertDriveFile,
+                                imageVector = Icons.AutoMirrored.Outlined.InsertDriveFile,
                                 contentDescription = null,
-                                tint = ThemeAccentBlue,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(52.dp)
                             )
+                            Text(entry.name, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = entry.name,
-                                color = ThemeTextPrimary,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Cached offline (${formatFileSize(entry.sizeBytes)}). Open with an installed document viewer.",
-                                color = ThemeTextSecondary,
-                                fontSize = 13.sp
+                                text = "Cached offline (${formatFileSize(entry.sizeBytes)}).",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Button(
                                 onClick = { openFileExternally(context, openedFile.localFilePath, entry.name) },
-                                colors = ButtonDefaults.buttonColors(containerColor = ThemeAccentBlue, contentColor = Color.Black),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = CircleShape
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Open Externally", fontWeight = FontWeight.Bold)
+                                Text("Open in external app")
                             }
                         }
                     }
@@ -1072,8 +883,8 @@ private fun MarkdownFormatToolbar(onInsert: (String) -> Unit) {
             "H2" to "## ",
             "Bold" to "**bold**",
             "Code" to "```\n\n```",
-            "Bullet" to "- ",
-            "Task" to "- [ ] Task item",
+            "List" to "- ",
+            "Checklist" to "- [ ] Task",
             "Image" to "![alt](./image.png)",
             "Table" to "| Col 1 | Col 2 |\n| --- | --- |\n| A | B |"
         )
@@ -1081,26 +892,15 @@ private fun MarkdownFormatToolbar(onInsert: (String) -> Unit) {
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ReaderBarBg)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(snippets, key = { it.first }) { (label, snippet) ->
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(ThemeInnerBoxBg)
-                    .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(8.dp))
-                    .clickable { onInsert(snippet) }
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = label,
-                    color = ThemeTextPrimary,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            AssistChip(
+                onClick = { onInsert(snippet) },
+                label = { Text(label) }
+            )
         }
     }
 }
@@ -1115,29 +915,29 @@ private fun FullPageCodeEditor(
     val scrollState = rememberScrollState()
     Box(
         modifier = modifier
-            .background(ReaderBgDark)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         if (text.isEmpty()) {
             Text(
                 text = placeholder,
-                color = ThemeTextMuted,
+                color = MaterialTheme.colorScheme.outline,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 13.5.sp,
-                lineHeight = 21.sp
+                fontSize = 14.sp,
+                lineHeight = 22.sp
             )
         }
         BasicTextField(
             value = text,
             onValueChange = onTextChange,
             textStyle = TextStyle(
-                color = ThemeTextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 13.5.sp,
-                lineHeight = 21.sp
+                fontSize = 14.sp,
+                lineHeight = 22.sp
             ),
-            cursorBrush = SolidColor(ThemeAccentBlue),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             modifier = Modifier.fillMaxSize()
         )
     }
@@ -1152,31 +952,31 @@ private fun FullPageSourceCodeReader(
     val hScroll = rememberScrollState()
     LazyColumn(
         modifier = modifier
-            .background(ReaderBgDark)
-            .padding(vertical = 10.dp),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(vertical = 12.dp),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         items(lines.size, key = { it }) { idx ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 1.dp),
+                    .padding(horizontal = 16.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.Top
             ) {
                 Text(
                     text = "${idx + 1}".padStart(4, ' '),
-                    color = ThemeTextMuted,
+                    color = MaterialTheme.colorScheme.outline,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 12.sp,
-                    lineHeight = 19.sp,
-                    modifier = Modifier.padding(end = 12.dp)
+                    lineHeight = 20.sp,
+                    modifier = Modifier.padding(end = 14.dp)
                 )
                 Text(
                     text = lines[idx],
-                    color = ThemeTextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.5.sp,
-                    lineHeight = 19.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
                     modifier = Modifier.horizontalScroll(hScroll)
                 )
             }
@@ -1195,42 +995,30 @@ private fun FullPageDocxReader(
     }
     LazyColumn(
         modifier = modifier
-            .background(ReaderBgDark)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(vertical = 14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(vertical = 16.dp)
     ) {
-        item(key = "docx_banner") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(ReaderBarBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "DOCX Reader",
-                        color = ThemeTextPrimary,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Open in Docs/Office for full formatting & editing.",
-                        color = ThemeTextSecondary,
-                        fontSize = 11.5.sp
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                OutlinedButton(
-                    onClick = onOpenExternal,
-                    border = BorderStroke(1.dp, ThemeAccentBlue),
-                    shape = RoundedCornerShape(10.dp)
+        item(key = "docx_callout") {
+            GoogleCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Open App", color = ThemeAccentBlue, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Document preview", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            text = "Open in Google Docs or Office for full layout.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    FilledTonalButton(onClick = onOpenExternal, shape = CircleShape) {
+                        Text("Open app")
+                    }
                 }
             }
         }
@@ -1238,29 +1026,23 @@ private fun FullPageDocxReader(
         if (paragraphs.isEmpty()) {
             item(key = "docx_empty") {
                 Text(
-                    text = "No readable text found in this DOCX file. Tap Open App above to view it.",
-                    color = ThemeTextSecondary,
-                    fontSize = 14.sp,
-                    lineHeight = 22.sp
+                    text = "No readable text found in this document.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         } else {
             items(paragraphs.size, key = { it }) { idx ->
                 Text(
                     text = paragraphs[idx],
-                    color = ThemeTextPrimary,
-                    fontSize = 14.5.sp,
-                    lineHeight = 23.sp
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
     }
 }
 
-/**
- * Memory-efficient on-demand PDF viewer: opens PdfRenderer once and renders each page lazily
- * as it scrolls into view using a mutex-protected IO renderer. Handles large PDFs smoothly.
- */
 @Composable
 private fun LazyPdfDocumentViewer(
     localFilePath: String,
@@ -1296,31 +1078,29 @@ private fun LazyPdfDocumentViewer(
     when {
         result == null -> {
             Box(modifier = modifier, contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(color = ThemeAccentBlue)
-                    Text("Opening PDF...", color = ThemeTextSecondary, fontSize = 12.sp)
-                }
+                CircularProgressIndicator()
             }
         }
-
         result.isFailure -> {
             Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(result.exceptionOrNull()?.message ?: "Failed to open PDF", color = ThemeAccentRed, fontSize = 13.sp)
-                    Button(onClick = onOpenExternal) {
-                        Text("Open in PDF App")
+                    Text(
+                        text = result.exceptionOrNull()?.message ?: "Failed to open PDF",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Button(onClick = onOpenExternal, shape = CircleShape) {
+                        Text("Open in PDF viewer")
                     }
                 }
             }
         }
-
         else -> {
             val renderer = result.getOrThrow().second
             val pageCount = renderer.pageCount
             LazyColumn(
                 modifier = modifier
-                    .background(ReaderBgDark)
-                    .padding(horizontal = 10.dp),
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(vertical = 12.dp)
             ) {
@@ -1373,10 +1153,9 @@ private fun PdfLazyPageItem(
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Page ${pageIndex + 1} / $totalPages",
-            color = ThemeTextMuted,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
+            text = "Page ${pageIndex + 1} of $totalPages",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp)
         )
         val bmp = pageBitmap
@@ -1386,8 +1165,7 @@ private fun PdfLazyPageItem(
                 contentDescription = "PDF page ${pageIndex + 1}",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(10.dp)),
+                    .clip(RoundedCornerShape(14.dp)),
                 contentScale = ContentScale.FillWidth
             )
         } else {
@@ -1395,16 +1173,11 @@ private fun PdfLazyPageItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.75f)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(ReaderBarBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(10.dp)),
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.dp,
-                    color = ThemeAccentBlue
-                )
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
             }
         }
     }
@@ -1421,9 +1194,7 @@ private fun ZoomableFullPageImageViewer(
         localFilePath
     ) {
         value = withContext(Dispatchers.IO) {
-            runCatching {
-                BitmapFactory.decodeFile(localFilePath)?.asImageBitmap()
-            }.getOrNull()
+            runCatching { BitmapFactory.decodeFile(localFilePath)?.asImageBitmap() }.getOrNull()
         }
     }
 
@@ -1432,7 +1203,7 @@ private fun ZoomableFullPageImageViewer(
 
     Box(
         modifier = modifier
-            .background(ReaderBgDark)
+            .background(MaterialTheme.colorScheme.background)
             .pointerInput(localFilePath) {
                 detectTapGestures(
                     onDoubleTap = {
@@ -1445,11 +1216,7 @@ private fun ZoomableFullPageImageViewer(
                 detectTransformGestures { _, pan, zoom, _ ->
                     val newScale = (scale * zoom).coerceIn(1f, 5f)
                     scale = newScale
-                    offset = if (newScale > 1f) {
-                        Offset(offset.x + pan.x, offset.y + pan.y)
-                    } else {
-                        Offset.Zero
-                    }
+                    offset = if (newScale > 1f) Offset(offset.x + pan.x, offset.y + pan.y) else Offset.Zero
                 }
             },
         contentAlignment = Alignment.Center
@@ -1470,45 +1237,32 @@ private fun ZoomableFullPageImageViewer(
                     )
             )
         } else {
-            CircularProgressIndicator(color = ThemeAccentBlue)
+            CircularProgressIndicator()
         }
     }
 }
 
-// =========================================================================
-// REUSABLE NOTES LIST & FLASHCARD COMPONENTS
-// =========================================================================
+// =============================================================================
+// Google Files / Google Keep Style Vault Components
+// =============================================================================
 
 @Composable
-private fun NotesActionChip(
+private fun NotesQuickActionTile(
     icon: ImageVector,
     label: String,
-    accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(ThemeCardBg)
-            .border(1.dp, ThemeCardBorder, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = CircleShape,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = accent,
-            modifier = Modifier.size(16.dp)
-        )
+        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = label,
-            color = ThemeTextPrimary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -1522,87 +1276,87 @@ private fun NotesBreadcrumbBar(
     onNavigateTo: (String) -> Unit
 ) {
     val segments = remember(currentPath) { currentPath.split('/').filter { it.isNotBlank() } }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(ThemeCardBg)
-            .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        IconButton(
-            onClick = onNavigateUp,
-            modifier = Modifier.size(32.dp)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
-                tint = ThemeTextPrimary,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-
         Row(
-            modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(rememberScrollState()),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "res",
-                color = ThemeAccentBlue,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable { onNavigateTo("") }
-                    .padding(horizontal = 6.dp, vertical = 4.dp)
-            )
-
-            segments.forEachIndexed { index, seg ->
+            IconButton(
+                onClick = onNavigateUp,
+                modifier = Modifier.size(34.dp)
+            ) {
                 Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    tint = ThemeTextMuted,
-                    modifier = Modifier.size(14.dp)
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "Up",
+                    modifier = Modifier.size(18.dp)
                 )
-                val targetPath = segments.take(index + 1).joinToString("/")
-                val isLast = index == segments.lastIndex
-                Text(
-                    text = seg,
-                    color = if (isLast) ThemeTextPrimary else ThemeAccentBlue,
-                    fontSize = 12.sp,
-                    fontWeight = if (isLast) FontWeight.Bold else FontWeight.Medium,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable(enabled = !isLast) { onNavigateTo(targetPath) }
-                        .padding(horizontal = 6.dp, vertical = 4.dp)
-                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = { onNavigateTo("") },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                ) {
+                    Text("res")
+                }
+
+                segments.forEachIndexed { index, seg ->
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    val targetPath = segments.take(index + 1).joinToString("/")
+                    val isLast = index == segments.lastIndex
+                    if (isLast) {
+                        Text(
+                            text = seg,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+                    } else {
+                        TextButton(
+                            onClick = { onNavigateTo(targetPath) },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        ) {
+                            Text(seg)
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SubjectFlashcard(
+private fun SubjectFolderCard(
     entry: NoteTreeEntry,
-    accent: Color,
+    palette: TonalPair,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .height(126.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(ThemeCardBg)
-            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(14.dp)
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.height(132.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
@@ -1612,176 +1366,157 @@ private fun SubjectFlashcard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(accent.copy(alpha = 0.16f))
-                        .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(11.dp)),
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(palette.container),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Folder,
-                        contentDescription = entry.name,
-                        tint = accent,
+                        imageVector = Icons.Rounded.Folder,
+                        contentDescription = null,
+                        tint = palette.content,
                         modifier = Modifier.size(20.dp)
                     )
                 }
 
                 IconButton(
                     onClick = onDelete,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(28.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Delete,
+                        imageVector = Icons.Rounded.DeleteOutline,
                         contentDescription = "Delete subject",
-                        tint = ThemeTextMuted,
-                        modifier = Modifier.size(16.dp)
+                        tint = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = entry.name,
-                    color = ThemeTextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    lineHeight = 17.sp
+                    overflow = TextOverflow.Ellipsis
                 )
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(accent.copy(alpha = 0.14f))
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = "${entry.childCount} ${if (entry.childCount == 1) "item" else "items"}",
-                        color = accent,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                Text(
+                    text = "${entry.childCount} ${if (entry.childCount == 1) "item" else "items"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
 }
 
 @Composable
-private fun NoteTreeEntryRow(
+private fun NoteTreeGroupedRow(
     entry: NoteTreeEntry,
+    shape: androidx.compose.ui.graphics.Shape,
     showParentPath: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val (icon, tint) = iconAndColorFor(entry.fileType)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(ThemeCardBg)
-            .border(1.dp, ThemeCardBorder, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    val (icon, containerColor, contentColor) = fileVisualFor(entry.fileType)
+
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(tint.copy(alpha = 0.15f))
-                .border(1.dp, tint.copy(alpha = 0.35f), RoundedCornerShape(11.dp)),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = entry.fileType.badge,
-                tint = tint,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                text = entry.name,
-                color = ThemeTextPrimary,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(containerColor),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(tint.copy(alpha = 0.15f))
-                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                Icon(
+                    imageVector = icon,
+                    contentDescription = entry.fileType.badge,
+                    tint = contentColor,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = entry.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = entry.fileType.badge,
-                        color = tint,
-                        fontSize = 9.5.sp,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
                     )
-                }
 
-                if (entry.isFolder) {
-                    Text(
-                        text = "${entry.childCount} ${if (entry.childCount == 1) "item" else "items"}",
-                        color = ThemeTextSecondary,
-                        fontSize = 11.sp
-                    )
-                } else {
-                    if (entry.sizeBytes > 0L) {
+                    if (entry.isFolder) {
                         Text(
-                            text = formatFileSize(entry.sizeBytes),
-                            color = ThemeTextSecondary,
-                            fontSize = 11.sp
+                            text = "• ${entry.childCount} ${if (entry.childCount == 1) "item" else "items"}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        if (entry.sizeBytes > 0L) {
+                            Text(
+                                text = "• ${formatFileSize(entry.sizeBytes)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (entry.isDownloaded) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = "Cached offline",
+                                tint = GoogleGreen,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
+
+                    if (showParentPath && entry.parentPath.isNotBlank()) {
+                        Text(
+                            text = "• ${entry.parentPath}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.outline,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    if (entry.isDownloaded) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(ThemeAccentGreen)
-                        )
-                        Text(
-                            text = "Offline",
-                            color = ThemeAccentGreen,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-
-                if (showParentPath && entry.parentPath.isNotBlank()) {
-                    Text(
-                        text = "• ${entry.parentPath}",
-                        color = ThemeTextMuted,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
             }
-        }
 
-        IconButton(
-            onClick = onDelete,
-            modifier = Modifier.size(30.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = "Delete",
-                tint = ThemeTextMuted,
-                modifier = Modifier.size(17.dp)
-            )
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.DeleteOutline,
+                    contentDescription = "Delete",
+                    tint = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
         }
     }
 }
@@ -1794,65 +1529,48 @@ private fun EmptyNotesCard(
     onCreateFolder: () -> Unit,
     onCreateNote: () -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(ThemeCardBg)
-            .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
+    GoogleCard(contentPadding = PaddingValues(28.dp)) {
         Column(
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.Folder,
+                imageVector = Icons.Outlined.Folder,
                 contentDescription = null,
-                tint = ThemeTextMuted,
-                modifier = Modifier.size(38.dp)
+                tint = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.size(40.dp)
             )
             Text(
                 text = when {
-                    isSearching -> "No matching files or folders"
-                    currentPath.isBlank() -> "No subjects in res/ yet"
+                    isSearching -> "No matching files"
+                    currentPath.isBlank() -> "Your Notes vault is empty"
                     else -> "This folder is empty"
                 },
-                color = ThemeTextPrimary,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleMedium
             )
             Text(
                 text = when {
-                    isSearching -> "Try a different search keyword."
-                    currentPath.isBlank() -> "Sync your Notes GitHub repo (reads res/) or create a subject folder to get started."
-                    else -> "Add a subfolder, write a Markdown note, or upload PDF / DOCX / image files."
+                    isSearching -> "Try searching with a different keyword."
+                    currentPath.isBlank() -> "Sync your Notes GitHub repository (reads res/) or create a subject folder."
+                    else -> "Create a Markdown note, add a folder, or upload documents."
                 },
-                color = ThemeTextSecondary,
-                fontSize = 12.sp
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (!isSearching) {
+                Spacer(modifier = Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = onSync,
-                        colors = ButtonDefaults.buttonColors(containerColor = ThemeAccentBlue, contentColor = Color.Black),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Sync Repo", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Button(onClick = onSync, shape = CircleShape) {
+                        Text("Sync repo")
                     }
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = if (currentPath.isBlank()) onCreateFolder else onCreateNote,
-                        border = BorderStroke(1.dp, ThemeCardBorder),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = CircleShape
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = ThemeTextPrimary, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (currentPath.isBlank()) "New Subject" else "New Note",
-                            color = ThemeTextPrimary,
-                            fontSize = 12.sp
-                        )
+                        Text(if (currentPath.isBlank()) "New subject" else "New note")
                     }
                 }
             }
@@ -1861,25 +1579,31 @@ private fun EmptyNotesCard(
 }
 
 @Composable
-private fun notesTextFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = ThemeTextPrimary,
-    unfocusedTextColor = ThemeTextPrimary,
-    focusedBorderColor = ThemeAccentBlue,
-    unfocusedBorderColor = ThemeInnerBoxBorder,
-    focusedContainerColor = ThemeTextFieldBg,
-    unfocusedContainerColor = ThemeTextFieldBg,
-    cursorColor = ThemeAccentBlue
-)
-
-private fun iconAndColorFor(type: NoteFileType): Pair<ImageVector, Color> = when (type) {
-    NoteFileType.FOLDER -> Icons.Default.Folder to ThemeAccentAmber
-    NoteFileType.MARKDOWN -> Icons.Default.Description to ThemeAccentBlue
-    NoteFileType.TEXT -> Icons.Default.Description to ThemeAccentGreen
-    NoteFileType.PDF -> Icons.Default.PictureAsPdf to ThemeAccentRed
-    NoteFileType.DOCX -> Icons.Default.Description to Color(0xFF60A5FA)
-    NoteFileType.IMAGE -> Icons.Default.Image to Color(0xFFC084FC)
-    NoteFileType.DOCUMENT -> Icons.AutoMirrored.Filled.InsertDriveFile to ThemeAccentAmber
-    NoteFileType.OTHER -> Icons.AutoMirrored.Filled.InsertDriveFile to ThemeTextSecondary
+private fun fileVisualFor(type: NoteFileType): Triple<ImageVector, Color, Color> = when (type) {
+    NoteFileType.FOLDER -> Triple(Icons.Rounded.Folder, GoogleYellowContainer, GoogleOnYellowContainer)
+    NoteFileType.MARKDOWN -> Triple(
+        Icons.Outlined.Description,
+        MaterialTheme.colorScheme.primaryContainer,
+        MaterialTheme.colorScheme.onPrimaryContainer
+    )
+    NoteFileType.TEXT -> Triple(Icons.Outlined.Description, GoogleGreenContainer, GoogleOnGreenContainer)
+    NoteFileType.PDF -> Triple(Icons.Outlined.PictureAsPdf, GoogleRedContainer, GoogleOnRedContainer)
+    NoteFileType.DOCX -> Triple(
+        Icons.Outlined.Description,
+        MaterialTheme.colorScheme.secondaryContainer,
+        MaterialTheme.colorScheme.onSecondaryContainer
+    )
+    NoteFileType.IMAGE -> Triple(
+        Icons.Outlined.Image,
+        MaterialTheme.colorScheme.tertiaryContainer,
+        MaterialTheme.colorScheme.onTertiaryContainer
+    )
+    NoteFileType.DOCUMENT -> Triple(Icons.AutoMirrored.Outlined.InsertDriveFile, GoogleYellowContainer, GoogleOnYellowContainer)
+    NoteFileType.OTHER -> Triple(
+        Icons.AutoMirrored.Outlined.InsertDriveFile,
+        MaterialTheme.colorScheme.surfaceContainerHigh,
+        MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 private fun formatFileSize(bytes: Long): String {
