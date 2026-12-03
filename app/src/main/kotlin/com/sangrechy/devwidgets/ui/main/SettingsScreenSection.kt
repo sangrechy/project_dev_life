@@ -211,12 +211,12 @@ internal fun SettingsScreenContent(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
             .border(
                 1.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(22.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(16.dp)
     ) {

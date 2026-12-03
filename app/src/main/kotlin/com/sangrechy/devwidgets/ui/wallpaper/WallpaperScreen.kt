@@ -98,9 +98,9 @@ fun WallpaperScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
-                .border(1.dp, ThemeCardBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
                 .padding(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -223,9 +223,9 @@ fun WallpaperScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
-                .border(1.dp, ThemeCardBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
                 .padding(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -362,9 +362,9 @@ fun WallpaperScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
-                .border(1.dp, ThemeCardBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
                 .padding(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

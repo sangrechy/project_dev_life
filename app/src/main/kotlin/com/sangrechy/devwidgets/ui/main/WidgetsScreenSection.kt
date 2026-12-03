@@ -263,12 +263,12 @@ internal fun WidgetsScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(16.dp)
         ) {
@@ -372,12 +372,12 @@ internal fun WidgetsScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(16.dp)
         ) {
@@ -466,12 +466,12 @@ internal fun WidgetsScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(16.dp)
         ) {
@@ -1342,12 +1342,12 @@ private fun WidgetGalleryCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
             .border(
                 1.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(22.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(14.dp)
     ) {
@@ -1679,18 +1679,18 @@ private fun WidgetGalleryCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .then(
                         when (currentWidgetWallpaper) {
                             "TRANSLUCENT" -> Modifier
                                 .background(Brush.verticalGradient(listOf(Color(0x33262A36), Color(0x1F1A1C24))))
-                                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(18.dp))
+                                .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(14.dp))
                             "TRANSPARENT" -> Modifier
                                 .background(Color(0x0DFFFFFF))
-                                .border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(18.dp))
+                                .border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(14.dp))
                             else -> Modifier
                                 .background(ThemeInnerBoxBg)
-                                .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(18.dp))
+                                .border(1.dp, ThemeInnerBoxBorder, RoundedCornerShape(14.dp))
                         }
                     )
             ) {
@@ -1788,12 +1788,12 @@ fun WidgetVisualPreview(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBgElevated)
             .border(
                 1.5.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(26.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(12.dp)
     ) {

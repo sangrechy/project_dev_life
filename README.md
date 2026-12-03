@@ -27,7 +27,7 @@ A native Android developer hub and home-screen widget suite built with **Kotlin*
 ## 📥 Download & Install
 
 - **GitHub Releases**: [Releases · sangrechy/project_dev_life](https://github.com/sangrechy/project_dev_life/releases)
-- **Latest Pre-built APK in Repo**: [`release/dev-life-v2.2.0.apk`](release/dev-life-v2.2.0.apk)
+- **Latest Pre-built APK in Repo**: [`release/dev-life-v2.3.0.apk`](release/dev-life-v2.3.0.apk)
 
 ---
 

@@ -307,12 +307,12 @@ private fun LeetCodeDetailView(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(14.dp)
         ) {
@@ -368,9 +368,9 @@ private fun LeetCodeDetailView(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(ThemeInnerBoxBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(18.dp))
+                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
                     .clickable { onNavigateToSettings() }
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
@@ -415,12 +415,12 @@ private fun LeetCodeDetailView(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(16.dp)
         ) {
@@ -465,12 +465,12 @@ private fun LeetCodeDetailView(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(16.dp)
         ) {
@@ -564,12 +564,12 @@ private fun LeetCodeBubbleMapCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
             .border(
                 1.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(22.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(16.dp)
     ) {
@@ -700,12 +700,12 @@ private fun RecentSubmissionsCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
             .border(
                 1.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(22.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(16.dp)
     ) {
@@ -844,12 +844,12 @@ private fun GitHubDetailView(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(14.dp)
         ) {
@@ -905,9 +905,9 @@ private fun GitHubDetailView(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(ThemeInnerBoxBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(18.dp))
+                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
                     .clickable { onNavigateToSettings() }
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
@@ -952,12 +952,12 @@ private fun GitHubDetailView(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(16.dp)
         ) {
@@ -1002,12 +1002,12 @@ private fun GitHubDetailView(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ThemeCardBg)
                 .border(
                     1.dp,
                     ThemeCardBorder,
-                    RoundedCornerShape(22.dp)
+                    RoundedCornerShape(14.dp)
                 )
                 .padding(16.dp)
         ) {
@@ -1071,12 +1071,12 @@ private fun GitHubLanguagesCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
             .border(
                 1.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(22.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(16.dp)
     ) {
@@ -1184,12 +1184,12 @@ private fun RecentGitHubEventsCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
             .border(
                 1.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(22.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(16.dp)
     ) {
