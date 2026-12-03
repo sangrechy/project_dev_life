@@ -36,43 +36,43 @@ val tertiaryDark = Color(0xFFE6B5F8)
 //End - Partial Color List
 
 // =============================================================================
-// UI Theme: Strict Black & White Monochrome (No light or glowing colors)
-// =============================================================================
-val ThemeBgTop = Color(0xFF000000)
-val ThemeBgMid = Color(0xFF080808)
-val ThemeBgBottom = Color(0xFF040404)
-val ThemeBgDark = Color(0xFF000000)
+// UI Theme: flat graphite surfaces, solid fills, hairline borders, one accent.
+val ThemeBgTop = Color(0xFF0D0E10)
+val ThemeBgMid = Color(0xFF0D0E10)
+val ThemeBgBottom = Color(0xFF0D0E10)
+val ThemeBgDark = Color(0xFF0D0E10)
 
-val ThemeCardBg = Color(0xF2101010)
-val ThemeCardBgElevated = Color(0xF6161616)
-val ThemeCardBorder = Color(0x28FFFFFF)
+val ThemeCardBg = Color(0xFF15171A)
+val ThemeCardBgElevated = Color(0xFF1B1E22)
+val ThemeCardBorder = Color(0xFF24272C)
 
-val ThemeInnerBoxBg = Color(0xFF0C0C0C)
-val ThemeInnerBoxBorder = Color(0x20FFFFFF)
+val ThemeInnerBoxBg = Color(0xFF1B1E22)
+val ThemeInnerBoxBorder = Color(0xFF2A2E34)
 
-val ThemeTextFieldBg = Color(0xFF121212)
-val ThemeTextFieldBorder = Color(0xFF2C2C2C)
-val ThemeTextEditorBg = Color(0xFF080808)
-val ThemeCodeBlockBg = Color(0xFF050505)
+val ThemeTextFieldBg = Color(0xFF1B1E22)
+val ThemeTextFieldBorder = Color(0xFF2E3238)
+val ThemeTextEditorBg = Color(0xFF101214)
+val ThemeCodeBlockBg = Color(0xFF101214)
 
-val ThemeTopBarBg = Color(0xF2080808)
-val ThemeTopBarBorder = Color(0x20FFFFFF)
+val ThemeTopBarBg = Color(0xFF0D0E10)
+val ThemeTopBarBorder = Color(0xFF24272C)
 
-val ThemeDrawerBg = Color(0xFA080808)
-val ThemeDrawerHeaderBg = Color(0xFF141414)
-val ThemeDrawerItemSelected = Color(0x26FFFFFF)
+val ThemeDrawerBg = Color(0xFF111316)
+val ThemeDrawerHeaderBg = Color(0xFF111316)
+val ThemeDrawerItemSelected = Color(0xFF22262B)
 
-val ThemePillBg = Color(0xFF181818)
-val ThemePillBorder = Color(0x26FFFFFF)
+val ThemePillBg = Color(0xFF1B1E22)
+val ThemePillBorder = Color(0xFF2E3238)
 
-val ThemeTextPrimary = Color(0xFFFFFFFF)
-val ThemeTextSecondary = Color(0xFFAAAAAA)
-val ThemeTextMuted = Color(0xFF707070)
+val ThemeTextPrimary = Color(0xFFE9EBEE)
+val ThemeTextSecondary = Color(0xFF9AA0A8)
+val ThemeTextMuted = Color(0xFF6B717A)
 
-val ThemeAccentBlue = Color(0xFF38BDF8)
-val ThemeAccentGreen = Color(0xFF00B8A3) // Vibrant Emerald Green (Submitted / LeetCode Easy)
-val ThemeAccentAmber = Color(0xFFFFA116) // Vibrant Amber (Not Solved / LeetCode Medium)
-val ThemeAccentRed = Color(0xFFEF4743)   // Vibrant Red (TLE / WA / LeetCode Hard)
+val ThemeAccentBlue = Color(0xFF7AA7FF)
+val ThemeAccentGreen = Color(0xFF4CC38A)
+val ThemeAccentAmber = Color(0xFFE5A64B)
+val ThemeAccentRed = Color(0xFFE5645F)
+
 
 
 /*

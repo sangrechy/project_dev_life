@@ -203,12 +203,12 @@ private fun PlatformToggleCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
             .border(
                 1.dp,
                 ThemeCardBorder,
-                RoundedCornerShape(20.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(8.dp)
     ) {
@@ -743,8 +743,8 @@ private fun LeetCodeProblemsSection(
         AlertDialog(
             onDismissRequest = { showProblemBulkDeleteConfirm = false },
             containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.border(1.dp, ThemeCardBorder, RoundedCornerShape(18.dp)),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp)),
             title = { Text("Delete Problems", color = ThemeTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
@@ -1132,7 +1132,7 @@ fun LeetCodeProblemDetailView(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(14.dp),
         color = ThemeCardBgElevated,
         border = BorderStroke(1.dp, ThemeCardBorder)
     ) {
@@ -2467,8 +2467,8 @@ private fun GeneralNotesSection(
         AlertDialog(
             onDismissRequest = { showBulkDeleteConfirmation = false },
             containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.border(1.dp, ThemeCardBorder, RoundedCornerShape(18.dp)),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp)),
             title = { Text("Delete Notes", color = ThemeTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
@@ -2781,7 +2781,7 @@ fun GeneralNoteEditorView(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(14.dp),
         color = ThemeCardBgElevated,
         border = BorderStroke(1.dp, ThemeCardBorder)
     ) {

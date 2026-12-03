@@ -93,6 +93,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
@@ -442,7 +443,39 @@ fun MainScreen(
     ) {
         Scaffold(
             modifier = modifier.fillMaxSize(),
-            containerColor = Color.Transparent
+            containerColor = Color.Transparent,
+            bottomBar = {
+                Column {
+                    HorizontalDivider(color = ThemeTopBarBorder)
+                    androidx.compose.material3.NavigationBar(
+                        containerColor = ThemeBgDark,
+                        tonalElevation = 0.dp
+                    ) {
+                        val tabs = listOf(
+                            Triple(AppScreen.HOME, "Home", Icons.Default.Home),
+                            Triple(AppScreen.PROBLEMS, "Problems", Icons.Default.Code),
+                            Triple(AppScreen.NOTES, "Notes", Icons.AutoMirrored.Filled.MenuBook),
+                            Triple(AppScreen.WIDGETS, "Widgets", Icons.Default.Widgets),
+                            Triple(AppScreen.SETTINGS, "Settings", Icons.Default.Settings)
+                        )
+                        tabs.forEach { (screen, label, icon) ->
+                            NavigationBarItem(
+                                selected = currentScreen == screen,
+                                onClick = { viewModel.setScreen(screen) },
+                                icon = { Icon(icon, contentDescription = label) },
+                                label = { Text(label, fontSize = 11.sp) },
+                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                    selectedIconColor = ThemeTextPrimary,
+                                    selectedTextColor = ThemeTextPrimary,
+                                    indicatorColor = ThemeDrawerItemSelected,
+                                    unselectedIconColor = ThemeTextMuted,
+                                    unselectedTextColor = ThemeTextMuted
+                                )
+                            )
+                        }
+                    }
+                }
+            }
         ) { innerPadding ->
             val appWallpaperType by viewModel.appWallpaperType.collectAsState()
             val appWallpaperPreset by viewModel.appWallpaperPreset.collectAsState()
@@ -485,66 +518,35 @@ fun MainScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                    // Top App Bar with Left Menu Button (PINNED AT TOP)
+                    Column(modifier = Modifier.fillMaxSize()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(ThemeTopBarBg)
-                            .border(
-                                1.dp,
-                                ThemeTopBarBorder,
-                                RoundedCornerShape(20.dp)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                            .height(56.dp)
+                            .padding(start = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
                             Icon(
                                 imageVector = Icons.Default.Menu,
                                 contentDescription = "Open Navigation Menu",
-                                tint = ThemeTextPrimary
+                                tint = ThemeTextSecondary
                             )
                         }
-
-                        Image(
-                            painter = painterResource(R.drawable.ic_skill_jane),
-                            contentDescription = "Chibi Jane",
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, ThemeCardBorder, CircleShape)
+                        Text(
+                            text = when (currentScreen) {
+                                AppScreen.HOME -> "Home"
+                                AppScreen.PROBLEMS -> "Problems"
+                                AppScreen.NOTES -> "Notes"
+                                AppScreen.WIDGETS -> "Widgets"
+                                AppScreen.WALLPAPER -> "Wallpaper"
+                                AppScreen.SETTINGS -> "Settings"
+                            },
+                            color = ThemeTextPrimary,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Dev Life",
-                                color = ThemeTextPrimary,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.5.sp
-                            )
-                            Text(
-                                text = when (currentScreen) {
-                                    AppScreen.HOME -> "User Insights & Activity"
-                                    AppScreen.PROBLEMS -> "Offline Problem Bank"
-                                    AppScreen.NOTES -> "Notes Vault • res/"
-                                    AppScreen.WIDGETS -> "Widget Gallery & Sync"
-                                    AppScreen.WALLPAPER -> "App & Widget Wallpaper Studio"
-                                    AppScreen.SETTINGS -> "Accounts & Configuration"
-                                },
-                                color = ThemeTextSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
-
-                        // Quick Sync Icon Button
                         IconButton(
                             onClick = {
                                 if (currentScreen == AppScreen.NOTES) {
@@ -571,8 +573,9 @@ fun MainScreen(
                             }
                         }
                     }
+                    HorizontalDivider(color = ThemeTopBarBorder)
 
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
                         Crossfade(
                             targetState = currentScreen,
                             animationSpec = tween(durationMillis = 180),
@@ -798,8 +801,8 @@ fun MainScreen(
             AlertDialog(
                 onDismissRequest = viewModel::dismissMessage,
                 containerColor = ThemeCardBgElevated,
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.border(1.dp, ThemeCardBorder, RoundedCornerShape(20.dp)),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp)),
                 title = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -987,7 +990,7 @@ fun MainScreen(
                 }
             },
             containerColor = ThemeCardBg,
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 
@@ -1029,7 +1032,7 @@ fun MainScreen(
                 }
             },
             containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(14.dp)
         )
     }
 }

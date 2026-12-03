@@ -223,9 +223,9 @@ fun NotesScreenContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(ThemeCardBg)
-                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(20.dp))
+                    .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
                     .padding(14.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -631,7 +631,7 @@ fun NotesScreenContent(
         AlertDialog(
             onDismissRequest = { showCreateFolderDialog = false },
             containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(14.dp),
             title = {
                 Text(
                     text = if (currentPath.isBlank()) "New Subject Folder" else "New Folder",
@@ -686,7 +686,7 @@ fun NotesScreenContent(
         AlertDialog(
             onDismissRequest = { showCreateNoteDialog = false },
             containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(14.dp),
             title = {
                 Text(
                     text = "New Markdown Note",
@@ -743,7 +743,7 @@ fun NotesScreenContent(
         AlertDialog(
             onDismissRequest = { entryPendingDelete = null },
             containerColor = ThemeCardBgElevated,
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(14.dp),
             title = {
                 Text(
                     text = "Delete ${if (target.isFolder) "Folder" else "File"}?",
@@ -1595,9 +1595,9 @@ private fun SubjectFlashcard(
     Box(
         modifier = modifier
             .height(126.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
-            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(14.dp)
     ) {
@@ -1797,9 +1797,9 @@ private fun EmptyNotesCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(ThemeCardBg)
-            .border(1.dp, ThemeCardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, ThemeCardBorder, RoundedCornerShape(14.dp))
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
