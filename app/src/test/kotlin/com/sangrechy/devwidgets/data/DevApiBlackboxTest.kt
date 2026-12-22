@@ -1,26 +1,89 @@
 package com.sangrechy.devwidgets.data
 
 import com.sangrechy.devwidgets.data.model.AccountStatus
-import com.sangrechy.devwidgets.data.model.GitHubStats
-import com.sangrechy.devwidgets.data.model.LeetCodeStats
-import org.json.JSONArray
+import com.sangrechy.devwidgets.data.network.DevApiService
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Blackbox test suite for DevWidgets data layer, API response transformations,
- * and algorithmic calendar partitioning.
+ * Blackbox unit test suite exercising [DevApiService] end-to-end through a mocked [OkHttpClient]
+ * interceptor without touching external networks.
  */
 class DevApiBlackboxTest {
 
+    private fun fakeClient(handler: (Request) -> Response): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor { chain -> handler(chain.request()) }
+            .build()
+    }
+
+    private fun jsonResponse(
+        request: Request,
+        body: String,
+        code: Int = 200,
+        message: String = "OK"
+    ): Response {
+        return Response.Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(code)
+            .message(message)
+            .body(body.toResponseBody("application/json".toMediaType()))
+            .build()
+    }
+
+    private fun Request.readBodyUtf8(): String {
+        val buffer = Buffer()
+        body?.writeTo(buffer)
+        return buffer.readUtf8()
+    }
+
     @Test
-    fun leetCode_validUserJson_parsesCorrectly() {
+    fun normalizeToken_stripsAuthPrefixesAndWhitespace() {
+        assertEquals("ghp_abc123", DevApiService.normalizeToken("  Bearer ghp_abc123  "))
+        assertEquals("ghp_abc123", DevApiService.normalizeToken("bearer ghp_abc123"))
+        assertEquals("ghp_abc123", DevApiService.normalizeToken("token ghp_abc123"))
+        assertEquals("ghp_abc123", DevApiService.normalizeToken("Token ghp_abc123"))
+        assertEquals("ghp_raw", DevApiService.normalizeToken("  ghp_raw  "))
+        assertEquals("", DevApiService.normalizeToken("   "))
+    }
+
+    @Test
+    fun fetchLeetCodeStats_blankUsername_returnsNotConfiguredWithoutNetworkCall() = runBlocking {
+        val callCount = AtomicInteger(0)
+        val service = DevApiService(
+            fakeClient {
+                callCount.incrementAndGet()
+                fail("Network should not be called for blank username")
+                throw AssertionError()
+            }
+        )
+
+        val stats = service.fetchLeetCodeStats("   ")
+
+        assertEquals(AccountStatus.NOT_CONFIGURED, stats.status)
+        assertEquals(0, callCount.get())
+    }
+
+    @Test
+    fun fetchLeetCodeStats_validUserJson_parsesStatsCalendarSubmissionsAndTags() = runBlocking {
+        var capturedRequest: Request? = null
+        var capturedBody = ""
+
         val mockJson = """
         {
           "data": {
@@ -34,7 +97,19 @@ class DevApiBlackboxTest {
                   { "difficulty": "Hard", "count": 30 }
                 ]
               },
-              "submissionCalendar": "{\"1700000000\": 3, \"1700086400\": 5}"
+              "submissionCalendar": "{\"1700000000\": 3, \"1700086400\": 5}",
+              "tagProblemCounts": {
+                "advanced": [
+                  { "tagName": "Dynamic Programming", "tagSlug": "dynamic-programming", "problemsSolved": 42 },
+                  { "tagName": "Segment Tree", "tagSlug": "segment-tree", "problemsSolved": 0 }
+                ],
+                "intermediate": [
+                  { "tagName": "Hash Table", "tagSlug": "hash-table", "problemsSolved": 65 }
+                ],
+                "fundamental": [
+                  { "tagName": "Array", "tagSlug": "array", "problemsSolved": 110 }
+                ]
+              }
             },
             "recentAcSubmissionList": [
               { "title": "Two Sum", "titleSlug": "two-sum", "timestamp": 1700000000 }
@@ -43,61 +118,81 @@ class DevApiBlackboxTest {
         }
         """.trimIndent()
 
-        val root = JSONObject(mockJson)
-        val data = root.getJSONObject("data")
-        val matchedUser = data.optJSONObject("matchedUser")
-        assertNotNull(matchedUser)
-
-        var total = 0
-        var easy = 0
-        var med = 0
-        var hard = 0
-
-        matchedUser?.optJSONObject("submitStatsGlobal")?.optJSONArray("acSubmissionNum")?.let { arr ->
-            for (i in 0 until arr.length()) {
-                val item = arr.getJSONObject(i)
-                when (item.optString("difficulty")) {
-                    "All" -> total = item.optInt("count")
-                    "Easy" -> easy = item.optInt("count")
-                    "Medium" -> med = item.optInt("count")
-                    "Hard" -> hard = item.optInt("count")
-                }
+        val service = DevApiService(
+            fakeClient { request ->
+                capturedRequest = request
+                capturedBody = request.readBodyUtf8()
+                jsonResponse(request, mockJson)
             }
-        }
+        )
 
-        assertEquals(250, total)
-        assertEquals(120, easy)
-        assertEquals(100, med)
-        assertEquals(30, hard)
+        val stats = service.fetchLeetCodeStats("  coder_pro  ")
 
-        val calMap = mutableMapOf<Long, Int>()
-        val calJson = JSONObject(matchedUser?.optString("submissionCalendar", "{}") ?: "{}")
-        calJson.keys().forEach { k ->
-            k.toLongOrNull()?.let { calMap[it] = calJson.getInt(k) }
-        }
-        assertEquals(2, calMap.size)
-        assertEquals(3, calMap[1700000000L])
-        assertEquals(5, calMap[1700086400L])
+        assertEquals("https://leetcode.com/graphql", capturedRequest?.url.toString())
+        assertEquals("POST", capturedRequest?.method)
+        assertEquals(
+            "coder_pro",
+            JSONObject(capturedBody).getJSONObject("variables").getString("username")
+        )
+
+        assertEquals(AccountStatus.CONNECTED, stats.status)
+        assertEquals("coder_pro", stats.username)
+        assertEquals(250, stats.totalSolved)
+        assertEquals(120, stats.easySolved)
+        assertEquals(100, stats.mediumSolved)
+        assertEquals(30, stats.hardSolved)
+
+        assertEquals(2, stats.submissionCalendar.size)
+        assertEquals(3, stats.submissionCalendar[1700000000L])
+        assertEquals(5, stats.submissionCalendar[1700086400L])
+
+        assertEquals(1, stats.recentSubmissions.size)
+        assertEquals("Two Sum", stats.recentSubmissions[0].title)
+        assertEquals("two-sum", stats.recentSubmissions[0].titleSlug)
+        assertEquals(1700000000L, stats.recentSubmissions[0].timestamp)
+
+        assertEquals(3, stats.topicTags.size)
+        assertEquals("Dynamic Programming", stats.topicTags[0].name)
+        assertEquals("Advanced", stats.topicTags[0].category)
+        assertEquals(42, stats.topicTags[0].solvedCount)
+        assertEquals("Hash Table", stats.topicTags[1].name)
+        assertEquals("Intermediate", stats.topicTags[1].category)
+        assertEquals("Array", stats.topicTags[2].name)
+        assertEquals("Fundamental", stats.topicTags[2].category)
     }
 
     @Test
-    fun leetCode_userNotFound_failsGracefully() {
+    fun fetchLeetCodeStats_missingAllDifficulty_fallsBackToDifficultySum() = runBlocking {
         val mockJson = """
         {
           "data": {
-            "matchedUser": null
+            "matchedUser": {
+              "username": "sum_user",
+              "submitStatsGlobal": {
+                "acSubmissionNum": [
+                  { "difficulty": "Easy", "count": 10 },
+                  { "difficulty": "Medium", "count": 5 },
+                  { "difficulty": "Hard", "count": 2 }
+                ]
+              },
+              "submissionCalendar": "{}"
+            }
           }
         }
         """.trimIndent()
 
-        val root = JSONObject(mockJson)
-        val matchedUser = root.optJSONObject("data")?.optJSONObject("matchedUser")
-        val status = if (matchedUser == null) AccountStatus.FAILED else AccountStatus.CONNECTED
-        assertEquals(AccountStatus.FAILED, status)
+        val service = DevApiService(fakeClient { req -> jsonResponse(req, mockJson) })
+        val stats = service.fetchLeetCodeStats("sum_user")
+
+        assertEquals(AccountStatus.CONNECTED, stats.status)
+        assertEquals(17, stats.totalSolved)
+        assertEquals(10, stats.easySolved)
+        assertEquals(5, stats.mediumSolved)
+        assertEquals(2, stats.hardSolved)
     }
 
     @Test
-    fun leetCode_zeroSolved_retainsZeroWithoutFakeData() {
+    fun fetchLeetCodeStats_zeroSolved_retainsZeroWithoutFakeData() = runBlocking {
         val mockJson = """
         {
           "data": {
@@ -117,144 +212,302 @@ class DevApiBlackboxTest {
         }
         """.trimIndent()
 
-        val root = JSONObject(mockJson)
-        val matchedUser = root.getJSONObject("data").getJSONObject("matchedUser")
-        val stats = LeetCodeStats(
-            username = matchedUser.getString("username"),
-            totalSolved = 0,
-            easySolved = 0,
-            mediumSolved = 0,
-            hardSolved = 0,
-            status = AccountStatus.CONNECTED
+        val service = DevApiService(fakeClient { req -> jsonResponse(req, mockJson) })
+        val stats = service.fetchLeetCodeStats("newbie")
+
+        assertEquals(AccountStatus.CONNECTED, stats.status)
+        assertEquals("newbie", stats.username)
+        assertEquals(0, stats.totalSolved)
+        assertEquals(0, stats.easySolved)
+        assertEquals(0, stats.mediumSolved)
+        assertEquals(0, stats.hardSolved)
+        assertTrue(stats.submissionCalendar.isEmpty())
+    }
+
+    @Test
+    fun fetchLeetCodeStats_userNotFound_failsGracefully() = runBlocking {
+        val mockJson = """
+        {
+          "data": {
+            "matchedUser": null
+          }
+        }
+        """.trimIndent()
+
+        val service = DevApiService(fakeClient { req -> jsonResponse(req, mockJson) })
+        val stats = service.fetchLeetCodeStats("ghost_user")
+
+        assertEquals(AccountStatus.FAILED, stats.status)
+        assertTrue(stats.statusMessage.contains("ghost_user"))
+    }
+
+    @Test
+    fun fetchLeetCodeStats_http503_returnsFailedStatus() = runBlocking {
+        val service = DevApiService(
+            fakeClient { req -> jsonResponse(req, "{}", code = 503, message = "Service Unavailable") }
         )
 
-        assertEquals(0, stats.totalSolved)
-        assertEquals(AccountStatus.CONNECTED, stats.status)
+        val stats = service.fetchLeetCodeStats("coder_pro")
+
+        assertEquals(AccountStatus.FAILED, stats.status)
+        assertTrue(stats.statusMessage.contains("HTTP 503"))
     }
 
     @Test
-    fun gitHub_zeroContributions_setsCommitsToZeroNotOne() {
-        val total = 0
-        val commits = if (total > 0) (total * 0.70).toInt().coerceAtLeast(1) else 0
-        val prs = (total * 0.15).toInt()
-        val issues = (total * 0.08).toInt()
-        val reviews = (total * 0.07).toInt()
+    fun fetchGitHubStats_authenticatedGraphQL_parsesContributionsLanguagesAndEventSummaries() = runBlocking {
+        val graphQlPayload = """
+        {
+          "data": {
+            "user": {
+              "login": "sangrechy",
+              "name": "Sangrechy",
+              "contributionsCollection": {
+                "contributionCalendar": {
+                  "totalContributions": 420,
+                  "weeks": [
+                    {
+                      "contributionDays": [
+                        { "date": "2026-01-15", "contributionCount": 7 },
+                        { "date": "2026-01-16", "contributionCount": 0 }
+                      ]
+                    }
+                  ]
+                },
+                "totalCommitContributions": 300,
+                "totalPullRequestContributions": 60,
+                "totalIssueContributions": 35,
+                "totalPullRequestReviewContributions": 25,
+                "restrictedContributionsCount": 0
+              },
+              "repositories": {
+                "nodes": [
+                  { "name": "project_dev_life", "isPrivate": false, "primaryLanguage": { "name": "Kotlin" } },
+                  { "name": "widgets-core", "isPrivate": true, "primaryLanguage": { "name": "Kotlin" } },
+                  { "name": "ml-scripts", "isPrivate": false, "primaryLanguage": { "name": "Python" } }
+                ]
+              }
+            },
+            "viewer": { "login": "sangrechy" }
+          }
+        }
+        """.trimIndent()
 
-        assertEquals(0, commits)
-        assertEquals(0, prs)
-        assertEquals(0, issues)
-        assertEquals(0, reviews)
-    }
-
-    @Test
-    fun gitHub_eventsPayload_formatsActionSummaries() {
         val rawEvents = """
         [
-          { "type": "PushEvent", "payload": { "commits": [{}, {}, {}] } },
-          { "type": "PullRequestEvent", "payload": { "action": "opened" } },
-          { "type": "IssuesEvent", "payload": { "action": "closed" } },
-          { "type": "WatchEvent", "payload": {} },
-          { "type": "ForkEvent", "payload": {} },
-          { "type": "CreateEvent", "payload": {} }
+          { "type": "PushEvent", "repo": { "name": "sangrechy/project_dev_life" }, "created_at": "2026-01-15T10:00:00Z", "payload": { "commits": [{}, {}, {}] } },
+          { "type": "PullRequestEvent", "repo": { "name": "sangrechy/project_dev_life" }, "created_at": "2026-01-15T09:00:00Z", "payload": { "action": "opened" } },
+          { "type": "IssuesEvent", "repo": { "name": "sangrechy/project_dev_life" }, "created_at": "2026-01-15T08:00:00Z", "payload": { "action": "closed" } },
+          { "type": "WatchEvent", "repo": { "name": "sangrechy/project_dev_life" }, "created_at": "2026-01-15T07:00:00Z", "payload": {} },
+          { "type": "ForkEvent", "repo": { "name": "sangrechy/project_dev_life" }, "created_at": "2026-01-15T06:00:00Z", "payload": {} },
+          { "type": "CreateEvent", "repo": { "name": "sangrechy/project_dev_life" }, "created_at": "2026-01-15T05:00:00Z", "payload": {} }
         ]
         """.trimIndent()
 
-        val arr = JSONArray(rawEvents)
-        val summaries = mutableListOf<String>()
-        for (i in 0 until arr.length()) {
-            val item = arr.getJSONObject(i)
-            val type = item.optString("type")
-            val summary = when (type) {
-                "PushEvent" -> {
-                    val count = item.optJSONObject("payload")?.optJSONArray("commits")?.length() ?: 1
-                    "Pushed $count commit(s)"
-                }
-                "PullRequestEvent" -> {
-                    val action = item.optJSONObject("payload")?.optString("action", "action")
-                    "PR: $action"
-                }
-                "IssuesEvent" -> {
-                    val action = item.optJSONObject("payload")?.optString("action", "action")
-                    "Issue: $action"
-                }
-                "WatchEvent" -> "Starred repo"
-                "ForkEvent" -> "Forked repo"
-                "CreateEvent" -> "Created branch/tag"
-                else -> type
-            }
-            summaries.add(summary)
-        }
+        val seenAuthHeaders = mutableListOf<String?>()
 
-        assertEquals("Pushed 3 commit(s)", summaries[0])
-        assertEquals("PR: opened", summaries[1])
-        assertEquals("Issue: closed", summaries[2])
-        assertEquals("Starred repo", summaries[3])
-        assertEquals("Forked repo", summaries[4])
-        assertEquals("Created branch/tag", summaries[5])
+        val service = DevApiService(
+            fakeClient { req ->
+                seenAuthHeaders.add(req.header("Authorization"))
+                when (req.url.toString()) {
+                    "https://api.github.com/graphql" -> jsonResponse(req, graphQlPayload)
+                    "https://api.github.com/user/events?per_page=100" -> jsonResponse(req, rawEvents)
+                    else -> {
+                        fail("Unexpected URL: ${req.url}")
+                        throw AssertionError()
+                    }
+                }
+            }
+        )
+
+        val stats = service.fetchGitHubStats("sangrechy", "  Bearer ghp_valid_token  ")
+
+        assertTrue(seenAuthHeaders.all { it == "Bearer ghp_valid_token" })
+        assertEquals(AccountStatus.CONNECTED, stats.status)
+        assertTrue(stats.isAuthenticated)
+        assertEquals("sangrechy", stats.username)
+        assertEquals(420, stats.totalContributions)
+        assertEquals(300, stats.commitsCount)
+        assertEquals(60, stats.pullRequestsCount)
+        assertEquals(35, stats.issuesCount)
+        assertEquals(25, stats.reviewsCount)
+        assertEquals(7, stats.contributionDays["2026-01-15"])
+
+        assertEquals(2, stats.topLanguages.size)
+        assertEquals("Kotlin", stats.topLanguages[0].name)
+        assertEquals(2, stats.topLanguages[0].repoCount)
+        assertEquals("#A97BFF", stats.topLanguages[0].colorHex)
+        assertEquals("Python", stats.topLanguages[1].name)
+        assertEquals(1, stats.topLanguages[1].repoCount)
+        assertEquals("#3572A5", stats.topLanguages[1].colorHex)
+
+        assertEquals(6, stats.recentEvents.size)
+        assertEquals("project_dev_life", stats.recentEvents[0].repoName)
+        assertEquals("Pushed 3 commit(s)", stats.recentEvents[0].actionSummary)
+        assertEquals("PR: opened", stats.recentEvents[1].actionSummary)
+        assertEquals("Issue: closed", stats.recentEvents[2].actionSummary)
+        assertEquals("Starred repo", stats.recentEvents[3].actionSummary)
+        assertEquals("Forked repo", stats.recentEvents[4].actionSummary)
+        assertEquals("Created branch/tag", stats.recentEvents[5].actionSummary)
     }
 
     @Test
-    fun heatmap_completeMonthTierPartitioning_neverSplitsAMonth() {
-        // Blackbox validation of the month-block grouping algorithm
-        data class MonthBlock(val monthIdx: Int, val monthName: String, val weekIndices: MutableList<Int>)
-
-        val weeksCount = 52
-        val calCopy = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            add(Calendar.DAY_OF_YEAR, -((weeksCount - 1) * 7 + 3))
-        }
-
-        val monthBlocks = mutableListOf<MonthBlock>()
-        val calScanner = calCopy.clone() as Calendar
-        val monthSdf = SimpleDateFormat("MMM", Locale.US)
-
-        for (w in 0 until weeksCount) {
-            val m = calScanner.get(Calendar.MONTH)
-            val mName = monthSdf.format(calScanner.time)
-            if (monthBlocks.isEmpty() || monthBlocks.last().monthIdx != m) {
-                monthBlocks.add(MonthBlock(monthIdx = m, monthName = mName, weekIndices = mutableListOf(w)))
-            } else {
-                monthBlocks.last().weekIndices.add(w)
-            }
-            calScanner.add(Calendar.DAY_OF_YEAR, 7)
-        }
-
-        // Test with different tier counts (1, 2, 3, 4 tiers)
-        for (tierCount in 1..4) {
-            val totalMonths = monthBlocks.size
-            val effectiveTiers = minOf(tierCount, totalMonths).coerceAtLeast(1)
-            val baseMonthsPerTier = totalMonths / effectiveTiers
-            val remainderMonths = totalMonths % effectiveTiers
-
-            val tierBlocks = mutableListOf<List<MonthBlock>>()
-            var mIdx = 0
-            for (t in 0 until effectiveTiers) {
-                val count = baseMonthsPerTier + if (t < remainderMonths) 1 else 0
-                if (count > 0 && mIdx < totalMonths) {
-                    val end = minOf(mIdx + count, totalMonths)
-                    tierBlocks.add(monthBlocks.subList(mIdx, end))
-                    mIdx = end
+    fun fetchGitHubStats_unauthorizedToken_failsImmediatelyWithoutFallback() = runBlocking {
+        val service = DevApiService(
+            fakeClient { req ->
+                when (req.url.toString()) {
+                    "https://api.github.com/graphql" ->
+                        jsonResponse(req, """{"message":"Bad credentials"}""", code = 401, message = "Unauthorized")
+                    else -> {
+                        fail("Should not call fallback endpoints on HTTP 401: ${req.url}")
+                        throw AssertionError()
+                    }
                 }
             }
+        )
 
-            // Invariant 1: Total months across all tiers must equal totalMonths
-            val totalAssignedMonths = tierBlocks.sumOf { it.size }
-            assertEquals("All months must be assigned for tier count $tierCount", totalMonths, totalAssignedMonths)
+        val stats = service.fetchGitHubStats("sangrechy", "ghp_expired")
 
-            // Invariant 2: Total weeks across all tiers must equal weeksCount
-            val totalAssignedWeeks = tierBlocks.sumOf { tb -> tb.sumOf { it.weekIndices.size } }
-            assertEquals("All weeks must be assigned for tier count $tierCount", weeksCount, totalAssignedWeeks)
+        assertEquals(AccountStatus.FAILED, stats.status)
+        assertFalse(stats.isAuthenticated)
+        assertTrue(stats.statusMessage.contains("401"))
+    }
 
-            // Invariant 3: NEVER split a month: Every MonthBlock in a tier is wholly contained in that single tier
-            val seenMonths = mutableSetOf<MonthBlock>()
-            for (tier in tierBlocks) {
-                for (mb in tier) {
-                    assertTrue("MonthBlock ${mb.monthName} must not appear in multiple tiers", seenMonths.add(mb))
+    @Test
+    fun fetchGitHubStats_graphQl502_fallsBackToAuthenticatedRest() = runBlocking {
+        val service = DevApiService(
+            fakeClient { req ->
+                when (req.url.toString()) {
+                    "https://api.github.com/graphql" ->
+                        jsonResponse(req, "{}", code = 502, message = "Bad Gateway")
+                    "https://api.github.com/users/sangrechy" ->
+                        jsonResponse(req, """{"login":"sangrechy"}""")
+                    "https://api.github.com/user/events?per_page=100" ->
+                        jsonResponse(req, "[]")
+                    "https://api.github.com/users/sangrechy/events?per_page=100" ->
+                        jsonResponse(req, "[]")
+                    "https://api.github.com/users/sangrechy/repos?per_page=50&sort=updated" ->
+                        jsonResponse(req, """[{"language":"Kotlin"}]""")
+                    "https://github-contributions-api.jogruber.de/v4/sangrechy?y=last" ->
+                        jsonResponse(
+                            req,
+                            """{"total":{"lastYear":100},"contributions":[{"date":"2026-02-01","count":4}]}"""
+                        )
+                    else -> {
+                        fail("Unexpected URL: ${req.url}")
+                        throw AssertionError()
+                    }
                 }
             }
+        )
+
+        val stats = service.fetchGitHubStats("sangrechy", "ghp_valid")
+
+        assertEquals(AccountStatus.CONNECTED, stats.status)
+        assertTrue(stats.isAuthenticated)
+        assertEquals(100, stats.totalContributions)
+        assertEquals(70, stats.commitsCount)
+        assertEquals(15, stats.pullRequestsCount)
+        assertEquals(8, stats.issuesCount)
+        assertEquals(7, stats.reviewsCount)
+        assertEquals(4, stats.contributionDays["2026-02-01"])
+        assertEquals(1, stats.topLanguages.size)
+        assertEquals("Kotlin", stats.topLanguages[0].name)
+    }
+
+    @Test
+    fun fetchGitHubStats_publicZeroContributions_setsCommitsToZeroNotOne() = runBlocking {
+        val service = DevApiService(
+            fakeClient { req ->
+                assertNull("Public requests must not send Authorization header", req.header("Authorization"))
+                when (req.url.toString()) {
+                    "https://api.github.com/users/inactive_dev" ->
+                        jsonResponse(req, """{"login":"inactive_dev"}""")
+                    "https://api.github.com/users/inactive_dev/events?per_page=100" ->
+                        jsonResponse(req, "[]")
+                    "https://api.github.com/users/inactive_dev/repos?per_page=50&sort=updated" ->
+                        jsonResponse(req, "[]")
+                    "https://github-contributions-api.jogruber.de/v4/inactive_dev?y=last" ->
+                        jsonResponse(req, """{"total":{"lastYear":0},"contributions":[]}""")
+                    else -> {
+                        fail("Unexpected URL: ${req.url}")
+                        throw AssertionError()
+                    }
+                }
+            }
+        )
+
+        val stats = service.fetchGitHubStats("inactive_dev", "")
+
+        assertEquals(AccountStatus.CONNECTED, stats.status)
+        assertFalse(stats.isAuthenticated)
+        assertEquals(0, stats.totalContributions)
+        assertEquals(0, stats.commitsCount)
+        assertEquals(0, stats.pullRequestsCount)
+        assertEquals(0, stats.issuesCount)
+        assertEquals(0, stats.reviewsCount)
+    }
+
+    @Test
+    fun fetchGitHubStats_publicUserNotFound_returnsFailedStatus() = runBlocking {
+        val service = DevApiService(
+            fakeClient { req ->
+                when (req.url.toString()) {
+                    "https://api.github.com/users/missing_user" ->
+                        jsonResponse(req, """{"message":"Not Found"}""", code = 404, message = "Not Found")
+                    else -> {
+                        fail("Unexpected URL after 404 user check: ${req.url}")
+                        throw AssertionError()
+                    }
+                }
+            }
+        )
+
+        val stats = service.fetchGitHubStatsPublic("missing_user")
+
+        assertEquals(AccountStatus.FAILED, stats.status)
+        assertFalse(stats.isAuthenticated)
+        assertTrue(stats.statusMessage.contains("missing_user"))
+    }
+
+    @Test
+    fun checkForAppUpdate_detectsNewerReleaseAndExtractsApkUrl() = runBlocking {
+        val releasePayload = """
+        {
+          "tag_name": "v2.5.0",
+          "name": "Dev Life v2.5.0",
+          "body": "Bug fixes and widget improvements",
+          "html_url": "https://github.com/sangrechy/project_dev_life/releases/tag/v2.5.0",
+          "assets": [
+            { "name": "checksums.txt", "browser_download_url": "https://example.com/checksums.txt" },
+            { "name": "dev-life-v2.5.0.apk", "browser_download_url": "https://example.com/dev-life-v2.5.0.apk" }
+          ]
         }
+        """.trimIndent()
+
+        val service = DevApiService(fakeClient { req -> jsonResponse(req, releasePayload) })
+
+        val newer = service.checkForAppUpdate("2.4.0")
+        assertTrue(newer.hasUpdate)
+        assertEquals("v2.5.0", newer.latestVersion)
+        assertEquals("https://example.com/dev-life-v2.5.0.apk", newer.downloadUrl)
+        assertNull(newer.error)
+
+        val same = service.checkForAppUpdate("v2.5.0")
+        assertFalse(same.hasUpdate)
+
+        val ahead = service.checkForAppUpdate("2.6.0")
+        assertFalse(ahead.hasUpdate)
+    }
+
+    @Test
+    fun checkForAppUpdate_rateLimited_returnsHelpfulError() = runBlocking {
+        val service = DevApiService(
+            fakeClient { req -> jsonResponse(req, "{}", code = 403, message = "Forbidden") }
+        )
+
+        val info = service.checkForAppUpdate("2.4.0")
+
+        assertFalse(info.hasUpdate)
+        assertTrue(info.error?.contains("rate limit", ignoreCase = true) == true)
     }
 }
